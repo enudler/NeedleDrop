@@ -571,8 +571,8 @@
   /* flip snaps between facing left and right: a smooth or stepped flip passes through scale 0, where the dancer vanishes */
   @keyframes flip { 0% { scale: 1 1; animation-timing-function: step-end; } 50% { scale: -1 1; animation-timing-function: step-end; } 100% { scale: 1 1; } }
   @keyframes squash { from { scale: 1.12 .88; } to { scale: .94 1.08; } }
-  .ver { position: fixed; left: 10px; bottom: calc(6px + env(safe-area-inset-bottom)); font: 600 10px var(--display); letter-spacing: .06em; color: var(--dim); opacity: .55; pointer-events: none; z-index: 11; }
-  body:has(#game:not(.hidden)) .ver { display: none; } /* the game owns the bottom edge */
+  .ver { position: fixed; left: calc(10px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); font: 600 10px var(--display); letter-spacing: .06em; color: var(--dim); opacity: .55; pointer-events: none; z-index: 11; }
+  body:has(#game:not(.hidden)) .ver, body:has(#lobby:not(.hidden)) .ver { display: none; } /* the lobby and the game have their logo and buttons up there */
   #startBtn, #readyBtn { margin-top: 14px; width: 100%; max-width: none; } body.tv #startBtn, body.tv #readyBtn { display: none; }
   #startBtn:disabled { opacity: .55; cursor: default; }
   #readyBtn.on { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
@@ -685,9 +685,14 @@
   .dmine { margin: 16px 0 4px; text-align: left; } .dmine summary { cursor: pointer; font-weight: 700; color: var(--dim); text-align: center; list-style: none; }
   .dmine summary::after { content: ' ▾'; } .dmine[open] summary::after { content: ' ▴'; }
   .dsong { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+  /* spot on: the row lights up gold, so it reads as the best, not as "yellow = a few years off" */
+  .dsong.bull { border-radius: 12px; border-bottom-color: transparent; margin: 3px 0; padding: 7px 8px;
+    background: linear-gradient(90deg, #ffc85722, #ffc8570a 60%, #ffc85733); box-shadow: inset 0 0 0 1px #ffc85766, 0 0 18px -6px var(--gold); }
+  .dsong.bull .cv { box-shadow: 0 0 0 2px var(--gold); }
+  .dsong.bull .yy b::before { content: '🎯 '; text-shadow: none; }
   .dsong .cv { flex: none; width: 38px; height: 38px; border-radius: 8px; background: #2a2440 center / cover; }
   .dsong .tt { flex: 1; min-width: 0; } .dsong .tt b, .dsong .tt small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dsong .tt small { color: var(--dim); font-size: 12px; }
-  .dsong.bull .yy b { color: var(--gold); } .dsong.close .yy b { color: var(--ok); } .dsong.near .yy b { color: #f5b942; } .dsong.far .yy b { color: var(--bad); } .dsong.miss .yy b { color: var(--dim); }
+  .dsong.bull .yy b { color: var(--gold); text-shadow: 0 0 10px var(--gold), 0 0 22px #ffb84d99; } .dsong.close .yy b { color: var(--ok); } .dsong.near .yy b { color: #f5b942; } .dsong.far .yy b { color: var(--bad); } .dsong.miss .yy b { color: var(--dim); }
   .dsong .yy { flex: none; text-align: right; font-size: 12px; color: var(--dim); } .dsong .yy b { display: block; font: 800 15px var(--display); color: var(--ink); }
   .dnext { color: var(--dim); font-size: 13px; font-weight: 600; margin: 14px 0 0; }
   #dShare, #dPlay { margin-top: 18px; }
