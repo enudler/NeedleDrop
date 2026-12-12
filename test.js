@@ -537,8 +537,11 @@ try {
   assert.ok(ds.rank === 1 && ds.players === 2 && ds.rows.map(r => r.name).join() === 'Ben,Anna' && ds.rows[0].marks.every(m => m === 'bull'), 'the leaderboard ranks by points');
   assert.equal(ds.me.points, 2 * 30 + 8 * 25, 'spot on is 25, doubled 30');
   assert.ok(!JSON.stringify(ds.rows).includes('anna1'), 'device ids stay private');
+  const look = await dget('carl33');
+  assert.ok(look.state === 'new' && look.rank === null && look.rows.map(r => r.name).join() === 'Ben,Anna' && !look.history && !look.song, "today's leaderboard can be seen before playing, without the songs");
   // a third phone from the same address may play; a fourth may not
-  assert.equal((await dpost('start', { id: 'cleo3', name: 'Cleo' })).state, 'play');
+  const mid = await dpost('start', { id: 'cleo3', name: 'Cleo' });
+  assert.ok(mid.state === 'play' && mid.rank === null && mid.rows.length === 2, 'halfway through, the leaderboard comes along too');
   const fourth = await dpost('start', { id: 'dan44', name: 'Dan' });
   assert.ok(fourth.status === 429 && /Too many tries/.test(fourth.error), 'a few tries per address a day');
   // the days are saved: a restart keeps today's songs and results

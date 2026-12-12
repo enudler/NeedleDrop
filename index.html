@@ -113,6 +113,20 @@
 
   /* join screen */
   .hero { position: relative; width: 200px; aspect-ratio: 1; margin: 6vh auto 18px; --d: 200px; }
+  /* the menu record can be scratched too; now and then a finger shows how (until you've done it once) */
+  .hero { touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+  .hero.scratching { cursor: grabbing; } .hero.scratching .vinyl.always { animation-play-state: paused; }
+  .hero .finger { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; border-radius: 50%; background: #fffd; box-shadow: 0 0 0 7px #ffffff38, 0 6px 16px #0009; opacity: 0; pointer-events: none; z-index: 3; }
+  .hero .shint { position: absolute; left: 50%; bottom: -12px; translate: -50% 0; white-space: nowrap; z-index: 3; pointer-events: none; opacity: 0;
+    font: 800 12px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: 6px 12px; border-radius: 99px; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 8px 20px -6px var(--accent); }
+  .hero.hinting .vinyl.always { animation: spin 2.6s linear infinite, heroWiggle 2.6s ease-in-out; }
+  .hero.hinting .finger { animation: heroFinger 2.6s ease-in-out; }
+  .hero.hinting .shint { animation: heroHint 2.6s ease; }
+  @keyframes heroWiggle { 0%, 20%, 100% { transform: none; } 38% { transform: rotate(-28deg); } 56% { transform: rotate(18deg); } 74% { transform: rotate(-14deg); } 88% { transform: rotate(4deg); } }
+  @keyframes heroFinger { 0% { opacity: 0; translate: 40px -58px; scale: 1.4; } 18% { opacity: 1; translate: 40px -58px; scale: 1; }
+    38% { translate: -28px -62px; } 56% { translate: 52px -44px; } 74% { translate: -10px -66px; opacity: 1; } 92%, 100% { translate: 20px -62px; opacity: 0; } }
+  @keyframes heroHint { 0%, 10% { opacity: 0; translate: -50% 8px; } 22%, 84% { opacity: 1; translate: -50% 0; } 100% { opacity: 0; translate: -50% 0; } }
+  @media (prefers-reduced-motion: reduce) { .hero.hinting .vinyl.always, .hero.hinting .finger { animation: none; } }
   .hero::before { content: ''; position: absolute; inset: -20%; border-radius: 50%; background: radial-gradient(circle, rgba(255,79,139,.35), transparent 65%); }
   .title { font: 800 40px/1 var(--display); text-align: center; letter-spacing: -.04em; margin: 0 0 8px; }
   .tag { text-align: center; color: var(--dim); margin: 0 auto 24px; max-width: 320px; }
@@ -618,6 +632,8 @@
   .jcta { background: linear-gradient(#1b1729, #1b1729) padding-box, linear-gradient(#ffffff26, #ffffff14) border-box; box-shadow: none; }
   .jcta:hover { box-shadow: 0 16px 36px -16px #ffffff40; }
   .jcta .tvic { background: #ffffff14; } .jcta .go { color: var(--dim); }
+  .tvcta.loading .go .ic { display: none; }
+  .tvcta.loading .go::after { content: ''; display: block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
   .dcta small b { display: inline; font: inherit; color: var(--ink); font-weight: 800; }
   body.daily .everyone, body.daily .yreacts { display: none !important; }
   /* the daily's own scoreboard: your total, big, and a box per song with what it scored */
@@ -647,6 +663,7 @@
   #dres.finale .drow:nth-child(1) { animation-delay: 1.35s; } #dres.finale .drow:nth-child(2) { animation-delay: 1.45s; } #dres.finale .drow:nth-child(3) { animation-delay: 1.55s; } #dres.finale .drow:nth-child(n+4) { animation-delay: 1.65s; }
   @keyframes dRise { from { opacity: 0; transform: translateY(18px); } }
   @media (prefers-reduced-motion: reduce) { #dres.finale *, #dres.finale > * { animation: none; } }
+  .dlook { font: 800 30px/1.1 var(--display); letter-spacing: -.02em; margin: 6px 0 0; }
   .dhead { font: 800 13px Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin: 8px 0 0; }
   .dscore { font: 800 64px/1 var(--display); letter-spacing: -.03em; margin-top: 6px; background: linear-gradient(135deg, var(--gold), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .dscore small { display: block; font: 700 13px Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); -webkit-text-fill-color: var(--dim); }
@@ -669,7 +686,7 @@
   .dsong .tt { flex: 1; min-width: 0; } .dsong .tt b, .dsong .tt small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dsong .tt small { color: var(--dim); font-size: 12px; }
   .dsong .yy { flex: none; text-align: right; font-size: 12px; color: var(--dim); } .dsong .yy b { display: block; font: 800 15px var(--display); color: var(--ink); }
   .dnext { color: var(--dim); font-size: 13px; font-weight: 600; margin: 14px 0 0; }
-  #dShare { margin-top: 18px; }
+  #dShare, #dPlay { margin-top: 18px; }
   .qr img { width: 220px; aspect-ratio: 1; border-radius: 18px; background: #fff; padding: 8px; box-shadow: 0 0 60px -10px var(--accent2); }
   .qr p { color: var(--dim); font-weight: 600; margin: 10px 0 0; }
   .tv-note { display: none; }
@@ -1040,7 +1057,7 @@
 <div class="bg"><div id="artbg"></div></div>
 <main>
   <section id="join">
-    <div class="hero" id="hero"><div class="vinyl always"><div class="label mystery"><span id="heroNote"></span></div></div><div class="sheen"></div></div>
+    <div class="hero" id="hero"><div class="vinyl always"><div class="label mystery"><span id="heroNote"></span></div></div><div class="sheen"></div><i class="finger"></i><span class="shint">Drag to scratch</span></div>
     <h1 class="title">Needle <span style="color:var(--accent)">Drop</span></h1>
     <div id="menu">
       <p class="tag">Hear a song. Guess the year. The closest guess takes the points, or build your timeline and steal from friends.</p>
@@ -1668,6 +1685,7 @@
     audio.pause();
     document.body.classList.add('scratch');
     requestAnimationFrame(scratchLoop);
+    localStorage.scratched = 1; // found it: the menu stops showing how
     return true;
   }
   function stopScratch() { // new song / left the game: back to the plain player
@@ -1719,6 +1737,49 @@
     if (scr.drag.total < .02 && performance.now() - scr.drag.t < 400) playPause(); // a tap
     scr.drag = null;
   };
+
+  // the menu record: drag it and it scratches (a burst of filtered noise that follows your speed). Until someone has
+  // scratched once, a finger shows how now and then: 2.5s after the menu shows, then every 20s, three times a visit at most
+  {
+    const hero = $('hero'), disc = hero.querySelector('.vinyl');
+    let drag = null, ang = 0, fx = null, hints = 0;
+    const turnOf = e => { const r = hero.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) / (2 * Math.PI); };
+    const noise = () => {
+      if (fx || !scr.ctx) return fx;
+      const ctx = scr.ctx, buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), ch = buf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+      const src = Object.assign(ctx.createBufferSource(), { buffer: buf, loop: true });
+      const bp = Object.assign(ctx.createBiquadFilter(), { type: 'bandpass' }), g = ctx.createGain();
+      bp.Q.value = 3; g.gain.value = 0;
+      src.connect(bp).connect(g).connect(ctx.destination); src.start();
+      return (fx = { bp, g });
+    };
+    hero.onpointerdown = e => {
+      drag = { a: turnOf(e), t: performance.now() };
+      hero.classList.remove('hinting'); hero.classList.add('scratching');
+      try { hero.setPointerCapture(e.pointerId); } catch {}
+    };
+    hero.onpointermove = e => {
+      if (!drag) return;
+      const a = turnOf(e), now = performance.now();
+      let d = a - drag.a; d -= Math.round(d);
+      const v = Math.min(1, Math.abs(d) / Math.max(8, now - drag.t) * 50);
+      drag.a = a; drag.t = now; ang += d;
+      disc.style.transform = `rotate(${ang}turn)`;
+      const n = noise();
+      if (n && !audio.muted) { const t = scr.ctx.currentTime; n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(v * .3 * userVol(), t, .01); n.bp.frequency.setTargetAtTime(400 + v * 2600, t, .02); n.g.gain.setTargetAtTime(0, t + .05, .03); }
+      if (Math.abs(ang) > .15) localStorage.scratched = 1;
+    };
+    hero.onpointerup = hero.onpointercancel = () => { drag = null; hero.classList.remove('scratching'); };
+    hero.addEventListener('animationend', e => e.animationName === 'heroHint' && hero.classList.remove('hinting'));
+    const hint = () => {
+      if (localStorage.scratched || hints >= 3) return;
+      const shown = !state && hero.offsetParent && !$('menu').classList.contains('hidden') && !document.hidden && !drag;
+      if (shown) { hints++; hero.classList.remove('hinting'); void hero.offsetWidth; hero.classList.add('hinting'); }
+      setTimeout(hint, shown ? 20000 : 2500);
+    };
+    setTimeout(hint, 2500);
+  }
 
   let lastMsg = 0;
   let noRoom = null; // a room the server said doesn't exist (it closed while this phone slept): don't ask for it again on every reconnect
@@ -2933,6 +2994,7 @@
 
   // back to the main menu; name + icon are kept for next time
   function goMenu(keepMusic) {
+    sessionStorage.removeItem('inDaily');
     requestAnimationFrame(fitPage);
     localStorage.session = JSON.stringify({ name: session()?.name, avatar: myAvatar });
     localStorage.removeItem('tvRoom'); localStorage.removeItem('tvKey');
@@ -3168,16 +3230,19 @@
   async function dailyCard(force, resume) {
     if (!force && Date.now() - dlyAt < 30000) return;
     dlyAt = Date.now();
+    $('dailyBtn').classList.add('loading'); // a spinner where the arrow is, so a slow answer doesn't look stuck
     const d = await dailyApi().catch(() => null);
+    $('dailyBtn').classList.remove('loading');
     if (!d || d.on === false) return $('dailyBtn').classList.add('hidden');
     $('dailyBtn').classList.remove('hidden');
     if (d.error) return;
     dly = d;
-    if (resume && d.state === 'play' && !state && !$('menu').classList.contains('hidden')) return applyDaily(d); // refreshed mid-challenge: straight back in
+    if (resume && d.state === 'play' && sessionStorage.inDaily && !state && !$('menu').classList.contains('hidden')) return applyDaily(d); // refreshed mid-challenge: straight back in (not when you'd left it for the menu)
     $('dailySub').innerHTML = d.state === 'done' ? `Today: <b>${d.me.points} pts</b> · #${d.rank} of ${d.players}`
       : d.state === 'play' ? `You're on song ${Math.min(d.songs, d.me.n + 1)} of ${d.songs}. Tap to carry on` : `${d.songs} songs, the same for everyone today`;
   }
-  const dailyWhere = d => d.state === 'new' ? showForm('daily') : d.state === 'done' && !d.last ? showDailyResults(d) : applyDaily(d);
+  // the card opens today's board first (with Play, or Carry on mid-challenge); once you're done, your results
+  const dailyWhere = d => d.state === 'done' && d.last ? applyDaily(d) : showDailyResults(d);
   $('dailyBtn').onclick = async () => {
     if (dlyBusy) return;
     dlyBusy = true;
@@ -3187,6 +3252,7 @@
     if (d.error) { dailyCard(); return modal({ title: 'Daily challenge', text: d.error, buttons: [['OK', '']] }); }
     dailyWhere(d);
   };
+
   async function startDaily() {
     const name = $('name').value.trim();
     if (!name) return ($('err').textContent = 'Pick a name');
@@ -3195,7 +3261,7 @@
     busy(null);
     if (d.error) return ($('err').textContent = d.error);
     localStorage.session = JSON.stringify({ name, avatar: myAvatar }); // same name and icon next time, for a party too
-    dailyWhere(d);
+    applyDaily(d);
   }
   // the server's view of my try -> the game screen: a song playing (guess) or the answer to the last one (reveal)
   function dailyState(d) {
@@ -3212,6 +3278,7 @@
     if (d.state === 'new') return goMenu();
     if (d.state === 'play' && !d.song && !d.last) return dailyNext(); // between songs with nothing to show: on to the next one
     dly = d;
+    sessionStorage.inDaily = 1; // a refresh from here comes back here
     if ($('modal').open) $('modal').close();
     document.body.classList.remove('tv', 'remote', 'crowd');
     document.body.classList.add('ymode', 'daily');
@@ -3264,6 +3331,7 @@
   let dMusicT;
   function showDailyResults(d) {
     const finale = !!state?.daily; // straight from the last song: it plays on under the leaderboard, then fades
+    const look = d.state !== 'done'; // not finished: the board, and a way in (Play, or Carry on)
     if (state?.daily) goMenu(true);
     clearTimeout(dMusicT);
     if (finale) dMusicT = setTimeout(() => fadeOut(4000), 7000);
@@ -3277,14 +3345,19 @@
       return `<div class="drow ${r.me ? 'me' : ''} ${gap}"><span class="place ${r.rank === 1 ? 'p1' : ''}">${r.rank}</span>${r.avatar && Object.hasOwn(FIGS, r.avatar) ? `<img src="${sprite(r.avatar, 'head')}" alt="">` : ''}
         <span class="nm" dir="auto">${esc(r.name)}${r.me ? ' <small style="color:var(--dim)">(you)</small>' : ''}</span><span class="marks">${r.marks.map(m => `<i class="${m}"></i>`).join('')}</span><span class="pts">${r.points}</span></div>`;
     }).join('');
-    const songs = d.history.map(h => `<div class="dsong"><span class="cv" style="${h.art ? `background-image:url('${esc(h.art)}')` : ''}"></span>
+    const songs = (d.history ?? []).map(h => `<div class="dsong"><span class="cv" style="${h.art ? `background-image:url('${esc(h.art)}')` : ''}"></span>
       <span class="tt"><b dir="auto">${esc(h.title)}</b><small dir="auto">${esc(h.artist)}</small></span>
       <span class="yy"><b>${h.year}</b>${h.guess == null ? 'no guess' : `you said ${h.guess}${h.dd ? ' · 2×' : ''}`} · ${sgn(h.pts)}</span></div>`).join('');
-    $('dres').innerHTML = `<p class="dhead">${finale ? 'Challenge complete' : 'Daily challenge'}</p><div class="dscore">${finale ? 0 : d.me.points}<small>points</small></div>
+    $('dres').innerHTML = look ? `<p class="dhead">Daily challenge</p><p class="dlook">Today's leaderboard</p>
+      <p class="drank">${d.players ? `<b>${d.players}</b> ${d.players === 1 ? 'player has' : 'players have'} finished` : `Nobody has finished yet today.${d.state === 'new' ? ' Be the first!' : ''}`}</p>
+      <div class="dboard">${rows}</div>
+      <button class="btn" id="dPlay">${d.state === 'play' ? `Carry on · song ${Math.min(d.songs, d.me.n + 1)} of ${d.songs}` : "Play today's challenge"}</button>
+      <button class="back" id="dBack">${icon('arrowL')}Main menu</button>`
+      : `<p class="dhead">${finale ? 'Challenge complete' : 'Daily challenge'}</p><div class="dscore">${finale ? 0 : d.me.points}<small>points</small></div>
       <p class="drank">${d.rank === 1 ? icon('trophy') + ' ' : ''}<b>#${d.rank}</b> of ${d.players} today</p>
       <div class="dboard">${rows}</div>
       <details class="dmine"><summary>Your ${d.songs} songs</summary>${songs}</details>
-      <button class="btn cta" id="dShare">Share my score</button>
+      <button class="btn" id="dShare">Share my score</button>
       <p class="dnext" id="dNext"></p>
       <button class="back" id="dBack">${icon('arrowL')}Main menu</button>`;
     $('dres').classList.remove('hidden');
@@ -3297,12 +3370,23 @@
     const until = Date.now() + d.nextIn;
     clearInterval(dClockT);
     const tick = () => {
-      if ($('dres').classList.contains('hidden')) return clearInterval(dClockT);
+      if ($('dres').classList.contains('hidden') || !$('dNext')) return clearInterval(dClockT); // the look-only board has no clock
       const ms = until - Date.now(), h = Math.floor(ms / 3600e3), m = Math.ceil(ms % 3600e3 / 60e3);
       $('dNext').textContent = ms <= 0 ? 'A new challenge is ready!' : `Next challenge in ${h ? `${h}h ` : ''}${m}m`;
     };
     tick(); dClockT = setInterval(tick, 20000);
     $('dBack').onclick = () => { clearTimeout(dMusicT); fadeOut(600); showForm(null); };
+    if (look) {
+      $('dPlay').onclick = async () => {
+        if (d.state === 'new') return showForm('daily');
+        busy($('dPlay'), 'Loading…'); // mid-challenge: pick up where you were, fresh from the server
+        const n = await dailyApi().catch(() => null);
+        busy(null);
+        if (!n || n.error) return modal({ title: 'Daily challenge', text: n?.error ?? "Can't reach the game right now. Check your connection and try again", buttons: [['OK', '']] });
+        n.state === 'play' || n.last ? applyDaily(n) : showDailyResults(n);
+      };
+      return requestAnimationFrame(fitPage);
+    }
     $('dShare').onclick = async () => {
       const text = `I scored ${d.me.points} points in today's Needle Drop daily challenge 🎧 Can you beat me?\n${location.origin}`;
       if (navigator.share && matchMedia('(pointer: coarse)').matches) return navigator.share({ text }).catch(() => {});

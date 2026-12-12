@@ -106,11 +106,11 @@ export function createDaily({ pool, withPreview, yearPoints, BULL_BONUS, DD_WIN,
   // the whole picture for one phone: nothing played yet, mid-game (a song playing, or waiting for the next), or done
   function status(day, t) {
     const base = { on: true, date: day.date, songs: SONGS, nextIn: msToNextDay(), span, guessMs: GUESS_MS, doubleDowns: DOUBLE_DOWNS };
-    if (!t) return { ...base, state: 'new', players: ranked(day).length };
+    if (!t) return { ...base, state: 'new', ...board(day, null) }; // not played yet: the leaderboard is open to look at (no songs in it)
     settle(t, day);
     const mine = { name: t.name, avatar: t.avatar, points: t.points, dd: t.dd, n: t.i, marks: t.guesses.map(g => ({ t: tier(g.off), pts: g.pts })) };
     if (t.done) return { ...base, state: 'done', me: mine, ...board(day, t), history: t.guesses.map((g, n) => reveal(t, day, n)) };
-    return { ...base, state: 'play', me: mine, song: t.shownAt ? songMsg(t, day) : null, last: t.i ? reveal(t, day, t.i - 1) : null };
+    return { ...base, state: 'play', ...board(day, t), me: mine, song: t.shownAt ? songMsg(t, day) : null, last: t.i ? reveal(t, day, t.i - 1) : null };
   }
 
   const json = (res, code, body) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(JSON.stringify(body)); };
