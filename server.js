@@ -125,6 +125,13 @@ const server = http.createServer(async (req, res) => {
     return res.end(OG_IMAGE);
   }
   if (url.pathname === '/api/daily' || url.pathname.startsWith('/api/daily/')) return daily.handle(req, res, url, ipOf(req));
+  if (url.pathname === '/api/jam') { // a random song for the menu record to scratch: its clip and cover only, no title
+    const all = Object.values(POOLS).flat();
+    let song = null;
+    for (let k = 0; k < 4 && !song; k++) song = await withPreview(all[Math.floor(Math.random() * all.length)]).catch(() => null);
+    res.writeHead(song ? 200 : 503, { 'content-type': 'application/json', 'cache-control': 'no-store', ...SAFE_HEADERS });
+    return res.end(JSON.stringify(song ? { preview: song.preview, art: song.art ?? null } : { error: 'No song right now' }));
+  }
   if (FONTS.has(url.pathname)) {
     res.writeHead(200, { 'content-type': 'font/woff2', 'cache-control': 'public, max-age=31536000, immutable', ...SAFE_HEADERS });
     return res.end(FONTS.get(url.pathname));

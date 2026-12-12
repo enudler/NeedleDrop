@@ -8,6 +8,7 @@ import { mkdirSync, readFileSync, writeFileSync, renameSync, readdirSync, access
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const EARLY_MS = +(process.env.DAILY_EARLY_MS ?? 800); // guesses this soon after a song starts are stray taps (a double tap on "Next song")
 const SONGS = 10, GUESS_MS = +process.env.DAILY_GUESS_MS || 20000, GRACE_MS = +(process.env.DAILY_GRACE_MS ?? 3000); // grace: the time a preview takes to start on a slow phone
 const RECENT_DAYS = 30; // a song isn't picked again within this many days
 const TRIES_PER_IP = +process.env.DAILY_PER_IP || 3; // a home shares one address: a few phones may play from it
@@ -157,6 +158,7 @@ export function createDaily({ pool, withPreview, yearPoints, BULL_BONUS, DD_WIN,
     }
     if (action === '/guess') {
       if (t.done || !t.shownAt) return json(res, 200, status(day, t)); // too late, already in, or out of time: here's where things stand
+      if (Date.now() - t.shownAt < EARLY_MS) return json(res, 200, status(day, t)); // a lock in before the song could be heard is a stray tap: ignore it
       const [lo, hi] = span;
       const year = m.year == null ? null : Math.max(lo, Math.min(hi, Math.round(+m.year) || lo));
       const dd = year != null && !!m.dd && t.dd > 0;

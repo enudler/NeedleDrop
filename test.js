@@ -491,7 +491,7 @@ try {
   // daily challenge: same 10 songs for everyone today, one try per phone, the server keeps the answers until you guess
   const { mkdtempSync, rmSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path');
   const dataDir = mkdtempSync(join(tmpdir(), 'nd-daily-'));
-  const dailyEnv = { PORT: PORT + 5, DATA_DIR: dataDir, DAILY_TEST: '1', DAILY_GUESS_MS: 2500, DAILY_GRACE_MS: 200 };
+  const dailyEnv = { PORT: PORT + 5, DATA_DIR: dataDir, DAILY_TEST: '1', DAILY_GUESS_MS: 2500, DAILY_GRACE_MS: 200, DAILY_EARLY_MS: 0 };
   let srv5 = await serve(dailyEnv);
   const D = `http://localhost:${PORT + 5}/api/daily`, DAY = '2030-01-01';
   const dget = (id, date = DAY) => fetch(`${D}?id=${id}`, { headers: { 'x-daily-date': date } }).then(r => r.json());

@@ -89,7 +89,7 @@ Self-hosted on the homeserver at **https://needledrop.omersher.com**. Open to ev
 - **Smooth song changes and a volume slider:** the old song fades out before the next one starts; on a computer there's a volume slider under the record.
 - **Cast from your phone:** host on your phone, AirPlay-mirror it to the TV and turn the phone sideways: it switches to the wide two-column layout, and you keep playing from it.
 - **Mute one phone:** sitting next to each other? Tap the speaker button at the top of the game to silence just your phone; it's remembered on that phone.
-- **Turntable with scratching:** tap the record to play or pause, and drag it to scratch like a DJ, forwards or backwards.
+- **Turntable with scratching:** tap the record to play or pause, and drag it to scratch like a DJ, forwards or backwards. The record on the main menu works too: touch it and it plays a random song from the lists (just the clip and cover, from `/api/jam`) to scratch; a finger shows how until you've tried it once.
 - **Version in the corner:** the menu and lobby show the version and build commit at the bottom left.
 - **Pixel-art musician avatars**, live reactions that fly across every screen, a whose-turn popup and a winner celebration with a vote for another round.
 - **Fits the screen:** on a phone the record, your timeline and everyone else's fit on one screen; on a desktop browser it spreads out into two big columns.
@@ -189,6 +189,7 @@ Put it behind HTTPS (see [Requirements](#requirements)). Any reverse proxy works
 | `REVEAL` | `4000` | Milliseconds the turn summary stays up before the next song starts by itself |
 | `DATA_DIR` | `./data` (`/data` in Docker) | Where the daily challenge keeps its days (`daily/YYYY-MM-DD.json`). Not writable: no daily challenge |
 | `DAILY_PER_IP` | `3` | Daily challenge: tries one address may start per day |
+| `DAILY_EARLY_MS` | `800` | Daily challenge: a lock in this soon after a song starts is ignored as a stray tap |
 | `KICK_AFTER` | `20000` | Milliseconds a player may stay offline before they're removed from the room (only while someone else is still connected) |
 
 Rooms live in memory, so restarting the server ends any games in progress (the daily challenge is on disk and carries on). Rooms nobody has been connected to for 30 minutes are cleared.
