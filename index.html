@@ -140,7 +140,8 @@
   .code-in { text-align: center; font: 800 34px var(--display); letter-spacing: .35em; text-transform: uppercase; padding: 14px 0 14px .35em; }
   .code-in::placeholder { color: rgba(255,255,255,.15); }
   /* join form fills exactly one screen; only the musician grid scrolls */
-  main:has(#join:not(.hidden)) { padding-bottom: 14px; } /* menu + form have no action bar to make room for */
+  main:has(#join:not(.hidden)) { padding-bottom: 14px; }
+  main:has(#join:not(.hidden) #hero.hidden) { padding-top: 30px; } /* no record up top: leave room for the version label */ /* menu + form have no action bar to make room for */
   #join:has(#form:not(.hidden)) { height: calc(100dvh - 28px); display: flex; flex-direction: column; }
   #join:has(#form:not(.hidden)) .title { font-size: 30px; margin-top: 4px; }
   #form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -659,6 +660,13 @@
   .yr-ruler .crowdkey { position: absolute; left: 0; right: 0; bottom: -18px; text-align: center; font: 700 11px Inter, sans-serif; color: var(--dim); }
   .yr-ruler .crowdkey i { display: inline-block; width: 7px; height: 11px; border-radius: 3px; background: #5ec8ff; margin-right: 5px; vertical-align: -1px; }
   #dres { text-align: center; }
+  /* the board before you've played: centred in the screen, with a trophy up top and empty podium rows when nobody has finished */
+  #dres.look { min-height: calc(100svh - 150px); display: flex; flex-direction: column; justify-content: center; }
+  .dtrophy { width: 84px; height: 84px; margin: 0 auto 6px; display: grid; place-items: center; border-radius: 50%; font-size: 46px;
+    background: radial-gradient(circle, #ffc85733, transparent 68%); filter: drop-shadow(0 0 18px #ffc85766); animation: dFloat 3s ease-in-out infinite alternate; }
+  @keyframes dFloat { to { transform: translateY(-6px); } }
+  #dres.look > * { flex: none; } #dres.look .dboard { margin: 2px 0 4px; }
+  #dres.look .dnext { margin-top: 10px; }
   #dres.finale > * { animation: dRise .6s cubic-bezier(.2,.8,.2,1) both; }
   #dres.finale > :nth-child(2) { animation-delay: .15s; } #dres.finale > :nth-child(3) { animation-delay: .9s; }
   #dres.finale > :nth-child(n+4) { animation-delay: 1.3s; }
@@ -3412,10 +3420,11 @@
     const songs = (d.history ?? []).map((h, i) => `<div class="dsong ${d.me?.marks?.[i]?.t ?? ''}"><span class="cv" style="${h.art ? `background-image:url('${esc(h.art)}')` : ''}"></span>
       <span class="tt"><b dir="auto">${esc(h.title)}</b><small dir="auto">${esc(h.artist)}</small></span>
       <span class="yy"><b>${h.year}</b>${h.guess == null ? 'no guess' : `you said ${h.guess}${h.dd ? ' · 2×' : ''}`} · ${sgn(h.pts)}</span></div>`).join('');
-    $('dres').innerHTML = look ? `<p class="dhead">Daily challenge</p><p class="dlook">Today's leaderboard</p>
-      <p class="drank">${d.players ? `<b>${d.players}</b> ${d.players === 1 ? 'player has' : 'players have'} finished` : `Nobody has finished yet today.${d.state === 'new' ? ' Be the first!' : ''}`}</p>
-      <div class="dboard">${rows}</div>
-      <button class="btn" id="dPlay">${d.state === 'play' ? `Carry on · song ${Math.min(d.songs, d.me.n + 1)} of ${d.songs}` : "Play today's challenge"}</button>
+    $('dres').innerHTML = look ? `<div class="dtrophy">${icon('trophy')}</div><p class="dhead">Daily challenge</p><p class="dlook">Today's leaderboard</p>
+      <p class="drank">${d.players ? `<b>${d.players}</b> ${d.players === 1 ? 'player has' : 'players have'} finished` : `Nobody has finished yet today.${d.state === 'new' ? ' <b>Be the first!</b>' : ''}`}</p>
+      ${rows ? `<div class="dboard">${rows}</div>` : ''}
+      <button class="btn cta" id="dPlay">${d.state === 'play' ? `Carry on · song ${Math.min(d.songs, d.me.n + 1)} of ${d.songs}` : "Play today's challenge"}</button>
+      <p class="dnext" id="dNext"></p>
       <button class="back" id="dBack">${icon('arrowL')}Main menu</button>`
       : `<p class="dhead">${finale ? 'Challenge complete' : 'Daily challenge'}</p><div class="dscore">${finale ? 0 : d.me.points}<small>points</small></div>
       <p class="drank">${d.rank === 1 ? icon('trophy') + ' ' : ''}<b>#${d.rank}</b> of ${d.players} today</p>
@@ -3425,7 +3434,7 @@
       <p class="dnext" id="dNext"></p>
       <button class="back" id="dBack">${icon('arrowL')}Main menu</button>`;
     $('dres').classList.remove('hidden');
-    $('dres').classList.toggle('finale', finale);
+    $('dres').classList.toggle('finale', finale); $('dres').classList.toggle('look', look);
     if (finale) { // the total counts up while the board rises in
       const el = $('dres').querySelector('.dscore'), to = d.me.points, t0 = performance.now();
       const step = () => { const k = Math.min(1, (performance.now() - t0) / 1400); el.firstChild.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1 && !$('dres').classList.contains('hidden')) requestAnimationFrame(step); };
@@ -3436,7 +3445,7 @@
     const tick = () => {
       if ($('dres').classList.contains('hidden') || !$('dNext')) return clearInterval(dClockT); // the look-only board has no clock
       const ms = until - Date.now(), h = Math.floor(ms / 3600e3), m = Math.ceil(ms % 3600e3 / 60e3);
-      $('dNext').textContent = ms <= 0 ? 'A new challenge is ready!' : `Next challenge in ${h ? `${h}h ` : ''}${m}m`;
+      $('dNext').textContent = ms <= 0 ? 'A new challenge is ready!' : `${look ? '10 songs, the same for everyone · new ones in' : 'Next challenge in'} ${h ? `${h}h ` : ''}${m}m`;
     };
     tick(); dClockT = setInterval(tick, 20000);
     $('dBack').onclick = () => { clearTimeout(dMusicT); fadeOut(600); showForm(null); };
