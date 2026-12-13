@@ -88,7 +88,7 @@ Self-hosted on the homeserver at **https://needledrop.omersher.com**. Open to ev
 - **Rules you can tweak:** behind the gear button, the host sets the song list, the cards needed to win, the steals per player, the time to place and the steal timer.
 - **Smooth song changes and a volume slider:** the old song fades out before the next one starts; on a computer there's a volume slider under the record.
 - **Cast from your phone:** host on your phone, AirPlay-mirror it to the TV and turn the phone sideways: it switches to the wide two-column layout, and you keep playing from it.
-- **Fresh each visit:** opening the game in a new tab, or coming back after half an hour, starts with a blank name and a new icon. A refresh, or a room you're still in, keeps yours. The menu plays a short intro each time you land on it.
+- **Fresh each visit:** opening the game in a new tab, or coming back after half an hour, starts with a blank name and a new icon. A refresh, or a room you're still in, keeps yours. The menu fades in each time you land on it.
 - **Mute one phone:** sitting next to each other? Tap the speaker button at the top of the game to silence just your phone; it's remembered on that phone.
 - **Turntable with scratching:** tap the record to play or pause, and drag it to scratch like a DJ, forwards or backwards. The record on the main menu works too: touch it and it plays a random song from the lists (just the clip and cover, from `/api/jam`) to scratch; a finger shows how until you've tried it once.
 - **Version in the corner:** the menu and lobby show the version and build commit at the bottom left.

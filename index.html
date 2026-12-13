@@ -130,18 +130,11 @@
     38% { translate: -28px -62px; } 56% { translate: 52px -44px; } 74% { translate: -10px -66px; opacity: 1; } 92%, 100% { translate: 20px -62px; opacity: 0; } }
   @keyframes heroHint { 0%, 10% { opacity: 0; translate: -50% 8px; } 22%, 84% { opacity: 1; translate: -50% 0; } 100% { opacity: 0; translate: -50% 0; } }
   @media (prefers-reduced-motion: reduce) { .hero.hinting .vinyl.always, .hero.hinting .finger { animation: none; } }
-  /* menu intro: the record spins in, then the title and the cards rise in turn */
+  /* menu intro: a plain fade in */
   #join.away > :is(#hero, .title, #menu) { opacity: 0; }
-  #join.intro #menu > * { animation: introUp .45s cubic-bezier(.2,.9,.3,1.15) both; }
-  #join.intro #menu > :nth-child(2) { animation-delay: .05s; } #join.intro #menu > :nth-child(3) { animation-delay: .1s; }
-  #join.intro #menu > :nth-child(4) { animation-delay: .15s; } #join.intro #menu > :nth-child(5) { animation-delay: .2s; } #join.intro #menu > :nth-child(n+6) { animation-delay: .25s; }
-  #join.intro.full #hero { animation: introDisc 1s cubic-bezier(.2,1.25,.4,1) both; }
-  #join.intro.full .title { animation: introUp .55s .35s cubic-bezier(.2,.9,.3,1.15) both; }
-  #join.intro.full #menu > * { animation-delay: calc(.55s + var(--i, 0) * 1s); }
-  #join.intro.full #menu > :nth-child(2) { --i: .06; } #join.intro.full #menu > :nth-child(3) { --i: .12; } #join.intro.full #menu > :nth-child(4) { --i: .18; }
-  #join.intro.full #menu > :nth-child(5) { --i: .24; } #join.intro.full #menu > :nth-child(n+6) { --i: .3; }
-  @keyframes introDisc { from { opacity: 0; transform: scale(.2) rotate(-300deg); } 50% { opacity: 1; } }
-  @keyframes introUp { from { opacity: 0; transform: translateY(18px); } }
+  #join.intro #menu { animation: introFade .3s ease-out both; }
+  #join.intro.full > :is(#hero, .title, #menu) { animation: introFade .6s ease-out both; }
+  @keyframes introFade { from { opacity: 0; } }
   .hero::before { content: ''; position: absolute; inset: -20%; border-radius: 50%; background: radial-gradient(circle, rgba(255,79,139,.35), transparent 65%); }
   #join:has(#dres:not(.hidden)) .title { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .title { font: 800 40px/1 var(--display); text-align: center; letter-spacing: -.04em; margin: 0 0 8px; }
@@ -3081,7 +3074,7 @@
   // on the daily leaderboard the title is a way home, like its Main menu link
   $('homeTitle').onclick = () => !$('dres').classList.contains('hidden') && $('dBack')?.click();
 
-  // arriving on the menu: the record spins in (full), then the title and the cards rise one by one
+  // arriving on the menu: it fades in (full: the record and title too)
   let introT = 0;
   function intro(full) {
     const j = $('join');
