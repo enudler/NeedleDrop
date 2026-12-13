@@ -51,9 +51,9 @@
 
   /* ambient background: drifting blobs + blurred cover of the revealed song */
   .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
-  .bg::before, .bg::after { content: ''; position: absolute; width: 75vmax; height: 75vmax; border-radius: 50%; filter: blur(90px); opacity: .32; animation: drift 20s ease-in-out infinite alternate; }
-  .bg::before { background: var(--accent2); top: -35vmax; left: -25vmax; }
-  .bg::after { background: var(--accent); bottom: -40vmax; right: -30vmax; animation-delay: -10s; }
+  .bg::before, .bg::after { content: ''; position: absolute; width: 75vmax; height: 75vmax; border-radius: 50%; opacity: .32; will-change: transform; animation: drift 20s ease-in-out infinite alternate; }
+  .bg::before { background: radial-gradient(closest-side, var(--accent2) 55%, transparent); top: -35vmax; left: -25vmax; }
+  .bg::after { background: radial-gradient(closest-side, var(--accent) 55%, transparent); bottom: -40vmax; right: -30vmax; animation-delay: -10s; }
   #artbg { position: absolute; inset: -15%; background: center / cover; filter: blur(60px) saturate(1.5); opacity: 0; transition: opacity 1.2s; }
   #artbg.on { opacity: .5; }
   @keyframes drift { to { translate: 12vmax 10vmax; scale: 1.15; } }
@@ -130,7 +130,20 @@
     38% { translate: -28px -62px; } 56% { translate: 52px -44px; } 74% { translate: -10px -66px; opacity: 1; } 92%, 100% { translate: 20px -62px; opacity: 0; } }
   @keyframes heroHint { 0%, 10% { opacity: 0; translate: -50% 8px; } 22%, 84% { opacity: 1; translate: -50% 0; } 100% { opacity: 0; translate: -50% 0; } }
   @media (prefers-reduced-motion: reduce) { .hero.hinting .vinyl.always, .hero.hinting .finger { animation: none; } }
+  /* menu intro: the record spins in, then the title and the cards rise in turn */
+  #join.away > :is(#hero, .title, #menu) { opacity: 0; }
+  #join.intro #menu > * { animation: introUp .45s cubic-bezier(.2,.9,.3,1.15) both; }
+  #join.intro #menu > :nth-child(2) { animation-delay: .05s; } #join.intro #menu > :nth-child(3) { animation-delay: .1s; }
+  #join.intro #menu > :nth-child(4) { animation-delay: .15s; } #join.intro #menu > :nth-child(5) { animation-delay: .2s; } #join.intro #menu > :nth-child(n+6) { animation-delay: .25s; }
+  #join.intro.full #hero { animation: introDisc 1s cubic-bezier(.2,1.25,.4,1) both; }
+  #join.intro.full .title { animation: introUp .55s .35s cubic-bezier(.2,.9,.3,1.15) both; }
+  #join.intro.full #menu > * { animation-delay: calc(.55s + var(--i, 0) * 1s); }
+  #join.intro.full #menu > :nth-child(2) { --i: .06; } #join.intro.full #menu > :nth-child(3) { --i: .12; } #join.intro.full #menu > :nth-child(4) { --i: .18; }
+  #join.intro.full #menu > :nth-child(5) { --i: .24; } #join.intro.full #menu > :nth-child(n+6) { --i: .3; }
+  @keyframes introDisc { from { opacity: 0; transform: scale(.2) rotate(-300deg); } 50% { opacity: 1; } }
+  @keyframes introUp { from { opacity: 0; transform: translateY(18px); } }
   .hero::before { content: ''; position: absolute; inset: -20%; border-radius: 50%; background: radial-gradient(circle, rgba(255,79,139,.35), transparent 65%); }
+  #join:has(#dres:not(.hidden)) .title { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .title { font: 800 40px/1 var(--display); text-align: center; letter-spacing: -.04em; margin: 0 0 8px; }
   .tag { text-align: center; color: var(--dim); margin: 0 auto 24px; max-width: 320px; }
   .credit { text-align: center; margin: 14px 0 10px; font-size: 12px; font-weight: 600; color: var(--dim); opacity: .75; } /* start menu only: never in a room, never on the TV */
@@ -1073,12 +1086,12 @@
 <body>
 <div class="bg"><div id="artbg"></div></div>
 <main>
-  <section id="join">
+  <section id="join" class="away">
     <div class="hero" id="hero"><div class="vinyl always"><div class="label mystery"><span id="heroNote"></span></div></div><div class="sheen"></div><i class="finger"></i><span class="shint">Drag to scratch</span></div>
-    <h1 class="title">Needle <span style="color:var(--accent)">Drop</span></h1>
+    <h1 class="title" id="homeTitle">Needle <span style="color:var(--accent)">Drop</span></h1>
     <div id="menu">
       <p class="tag">Hear a song. Guess the year. The closest guess takes the points, or build your timeline and steal from friends.</p>
-      <button class="tvcta dcta hidden" id="dailyBtn"><span class="tvic" id="dailyIc"></span><span><b>Daily challenge</b><small id="dailySub">10 songs, the same for everyone today</small></span><span class="go" id="dailyGo"></span></button>
+      <button class="tvcta dcta" id="dailyBtn"><span class="tvic" id="dailyIc"></span><span><b>Daily challenge</b><small id="dailySub">10 songs, the same for everyone today</small></span><span class="go" id="dailyGo"></span></button>
       <button class="tvcta hcta" id="hostBtn"><span class="tvic" id="hostIc"></span><span><b>Host a game</b><small>Start a room, friends join with a code</small></span><span class="go" id="hostGo"></span></button>
       <button class="tvcta jcta" id="joinMenuBtn"><span class="tvic" id="joinIc"></span><span><b>Join a game</b><small>Got a room code? Hop in</small></span><span class="go" id="joinGo"></span></button>
       <button class="tvcta" id="tvBtn"><span class="tvic" id="tvIc"></span><span><b>TV mode</b><small>Big screen plays the music, phones are the remotes</small></span><span class="go" id="tvGo"></span></button>
@@ -1494,6 +1507,10 @@
   const art = s => s.art ? `background-image:url('${esc(s.art)}')` : '';
   let roomParam = new URLSearchParams(location.search).get('room')?.toUpperCase();
   const session = () => JSON.parse(localStorage.session ?? 'null');
+  const AWAY = 30 * 60e3; // a new visit: a new tab, or back after half an hour
+  const newVisit = () => !sessionStorage.seen || Date.now() - (+localStorage.seen || 0) > AWAY;
+  if (newVisit() && !session()?.room) localStorage.removeItem('session'); // pick a name and icon afresh each visit (a room you're in keeps yours)
+  sessionStorage.seen = 1; localStorage.seen = Date.now();
   const deviceId = localStorage.id ??= Math.random().toString(36).slice(2); // not crypto.randomUUID: missing on plain-http LAN
   const FIG_IDS = Object.keys(FIGS);
   let myAvatar = Object.hasOwn(FIGS, session()?.avatar ?? '') ? session().avatar : FIG_IDS[Math.random() * FIG_IDS.length | 0];
@@ -3049,7 +3066,7 @@
   }
 
   $('modal').oncancel = e => $('modal').classList.contains('win') && e.preventDefault(); // Esc can't strand you on the end screen
-  document.querySelectorAll('[data-leave]').forEach(b => b.onclick = () => {
+  const askLeave = () => {
     if (state?.daily) return modal({ title: 'Leave the challenge?', text: 'Your try still counts and the clock keeps running. Open the daily challenge again to carry on.',
       fig: myAvatar, buttons: [['Stay', 'ghost'], ['Leave', '', goMenu]] });
     const leave = () => { send({ t: 'leave' }); goMenu(); };
@@ -3059,7 +3076,47 @@
     if (state?.phase !== 'lobby') return modal({ title: 'Leave this game?', text: 'Your timeline will be lost.',
       fig: myAvatar, buttons: [['Stay', 'ghost'], ['Leave', '', leave]] });
     leave();
+  };
+  document.querySelectorAll('[data-leave]').forEach(b => b.onclick = askLeave);
+  // on the daily leaderboard the title is a way home, like its Main menu link
+  $('homeTitle').onclick = () => !$('dres').classList.contains('hidden') && $('dBack')?.click();
+
+  // arriving on the menu: the record spins in (full), then the title and the cards rise one by one
+  let introT = 0;
+  function intro(full) {
+    const j = $('join');
+    if (full) j.classList.add('away'); // hidden first, so the spin-in is never missed behind a slow first paint
+    j.classList.remove('intro', 'full');
+    clearTimeout(introT);
+    requestAnimationFrame(() => requestAnimationFrame(() => { // two frames: the hidden state is on screen before it starts
+      j.classList.remove('away');
+      j.classList.add('intro');
+      j.classList.toggle('full', !!full);
+      introT = setTimeout(() => j.classList.remove('intro', 'full'), 2200);
+    }));
+  }
+  const onMenu = () => !state && !$('join').classList.contains('hidden') && !$('menu').classList.contains('hidden');
+  // leaving the tab: hide the menu so coming back doesn't show it stuck at the old size; on return wait for the size to settle, fit, then play the intro
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { localStorage.seen = Date.now(); if (onMenu()) $('join').classList.add('away'); return; }
+    const away = Date.now() - (+localStorage.seen || 0) > AWAY;
+    localStorage.seen = Date.now();
+    if (!onMenu()) return $('join').classList.remove('away');
+    if (away && !session()?.room) { // a new visit without a reload: start with a blank name and a new icon
+      localStorage.removeItem('session'); $('name').value = '';
+      myAvatar = FIG_IDS[Math.random() * FIG_IDS.length | 0]; drawAvatars();
+    }
+    let h = -1, n = 0;
+    const t0 = performance.now();
+    const settle = () => {
+      const now = visualViewport?.height ?? innerHeight;
+      n = now === h ? n + 1 : 0; h = now;
+      if (n < 3 && performance.now() - t0 < 600) return requestAnimationFrame(settle);
+      fitPage(); intro(true);
+    };
+    requestAnimationFrame(settle);
   });
+  addEventListener('pagehide', () => (localStorage.seen = Date.now()));
 
   // back to the main menu; name + icon are kept for next time
   function goMenu(keepMusic) {
@@ -3086,6 +3143,7 @@
     $('artbg').classList.remove('on');
     $('code').value = '';
     showForm(null);
+    intro(true);
   }
 
   let setupTV = false; // the setup screen is creating a TV room (vs. hosting from this phone)
@@ -3104,6 +3162,7 @@
   const menuCrew = FIG_IDS.toSorted(() => Math.random() - .5).slice(0, 4).map(id => ({ name: '', avatar: id })); // four per visit, the same each time you come back
   const menuDance = () => dance($('dancers'), menuCrew);
   function showForm(m) {
+    if (!m) document.activeElement?.blur?.(); // leaving a form: close the keyboard now, so the menu fits the full screen
     requestAnimationFrame(fitPage);
     busy(null);
     $('setup').classList.add('hidden');
@@ -3115,7 +3174,7 @@
     $('form').classList.toggle('hidden', !m);
     $('hero').classList.toggle('hidden', !!m);
     $('err').textContent = '';
-    if (!m) return;
+    if (!m) return intro();
     $('code').classList.toggle('hidden', m === 'host' || m === 'daily' || !!roomParam);
     $('formTag').textContent = m === 'daily' ? 'Daily challenge: 10 songs, the same for everyone today. Pick the year of each one. One try a day, so make it count!'
       : m === 'host' ? 'Start a room, then send your friends the invite link.'
@@ -3176,7 +3235,7 @@
     $('code').value = $('code').value.toUpperCase().replace(/[^A-Z]/g, '');
     if ($('code').value.length === 4) askTaken($('code').value);
   };
-  if (roomParam) { $('code').value = roomParam; showForm('join'); } else menuDance(); // a rejoin swaps in the room's own dancers
+  if (roomParam) { $('code').value = roomParam; showForm('join'); $('join').classList.remove('away'); } else { menuDance(); intro(true); } // a rejoin swaps in the room's own dancers
   $('joinBtn').onclick = () => {
     if (mode === 'daily') return startDaily();
     const code = mode === 'host' ? '' : $('code').value;
@@ -3304,7 +3363,8 @@
     $('dailyBtn').classList.add('loading'); // a spinner where the arrow is, so a slow answer doesn't look stuck
     const d = await dailyApi().catch(() => null);
     $('dailyBtn').classList.remove('loading');
-    if (!d || d.on === false) return $('dailyBtn').classList.add('hidden');
+    if (d?.on === false) return $('dailyBtn').classList.add('hidden');
+    if (!d) return; // a network blip keeps the card; tapping it says what's wrong
     $('dailyBtn').classList.remove('hidden');
     if (d.error) return;
     dly = d;
@@ -3312,8 +3372,8 @@
     $('dailySub').innerHTML = d.state === 'done' ? `Today: <b>${d.me.points} pts</b> · #${d.rank} of ${d.players}`
       : d.state === 'play' ? `You're on song ${Math.min(d.songs, d.me.n + 1)} of ${d.songs}. Tap to carry on` : `${d.songs} songs, the same for everyone today`;
   }
-  // the card opens today's board first (with Play, or Carry on mid-challenge); once you're done, your results
-  const dailyWhere = d => d.state === 'done' && d.last ? applyDaily(d) : showDailyResults(d);
+  // the card goes straight in (name first, or back to your song); today's board only once you're done
+  const dailyWhere = d => d.state === 'new' ? showForm('daily') : d.state === 'play' || d.last ? applyDaily(d) : showDailyResults(d);
   $('dailyBtn').onclick = async () => {
     if (dlyBusy) return;
     dlyBusy = true;
