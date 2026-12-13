@@ -132,8 +132,8 @@
   @media (prefers-reduced-motion: reduce) { .hero.hinting .vinyl.always, .hero.hinting .finger { animation: none; } }
   /* menu intro: a plain fade in */
   #join.away > :is(#hero, .title, #menu) { opacity: 0; }
-  #join.intro #menu { animation: introFade .3s ease-out both; }
-  #join.intro.full > :is(#hero, .title, #menu) { animation: introFade .6s ease-out both; }
+  #join.intro #menu { animation: introFade .8s ease-out both; }
+  #join.intro.full > :is(#hero, .title, #menu) { animation: introFade 1.1s ease-out both; }
   @keyframes introFade { from { opacity: 0; } }
   .hero::before { content: ''; position: absolute; inset: -20%; border-radius: 50%; background: radial-gradient(circle, rgba(255,79,139,.35), transparent 65%); }
   #join:has(#dres:not(.hidden)) .title { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -3076,17 +3076,21 @@
 
   // arriving on the menu: it fades in (full: the record and title too)
   let introT = 0;
+  let introN = 0;
   function intro(full) {
-    const j = $('join');
-    if (full) j.classList.add('away'); // hidden first, so the spin-in is never missed behind a slow first paint
-    j.classList.remove('intro', 'full');
+    const j = $('join'), n = ++introN; // a newer call wins: no second fade on top of the first
     clearTimeout(introT);
-    requestAnimationFrame(() => requestAnimationFrame(() => { // two frames: the hidden state is on screen before it starts
-      j.classList.remove('away');
+    const go = () => {
+      if (n !== introN) return;
+      j.classList.remove('away', 'intro', 'full');
+      void j.offsetWidth; // restart the fade in this same frame, so the menu is never drawn once at full strength first
       j.classList.add('intro');
       j.classList.toggle('full', !!full);
       introT = setTimeout(() => j.classList.remove('intro', 'full'), 2200);
-    }));
+    };
+    if (!full) return go();
+    j.classList.add('away'); // hidden first, so a slow first paint can't swallow the fade
+    requestAnimationFrame(() => requestAnimationFrame(go));
   }
   const onMenu = () => !state && !$('join').classList.contains('hidden') && !$('menu').classList.contains('hidden');
   // leaving the tab: hide the menu so coming back doesn't show it stuck at the old size; on return wait for the size to settle, fit, then play the intro
