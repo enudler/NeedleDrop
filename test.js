@@ -30,7 +30,8 @@ function player2(port) {
   const waiters = [];
   ws.onmessage = e => { const m = JSON.parse(e.data); waiters.forEach(w => w(m)); };
   const until = pred => new Promise((res, rej) => {
-    const t = setTimeout(() => rej(new Error(`timed out waiting for ${pred}`)), 20000); // a hang names the step instead of freezing
+    const at = new Error().stack.split('\n')[2]?.trim(); // the test line that's waiting
+    const t = setTimeout(() => rej(new Error(`timed out waiting for ${pred} (${at})`)), 20000); // a hang names the step instead of freezing
     waiters.push(function w(m) { if (pred(m)) { clearTimeout(t); waiters.splice(waiters.indexOf(w), 1); res(m); } });
   });
   const send = m => ws.send(JSON.stringify(m));
