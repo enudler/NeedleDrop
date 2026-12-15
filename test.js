@@ -544,7 +544,18 @@ try {
   assert.ok(mid.state === 'play' && mid.rank === null && mid.rows.length === 2, 'halfway through, the leaderboard comes along too');
   const fourth = await dpost('start', { id: 'dan44', name: 'Dan' });
   assert.ok(fourth.status === 429 && /Too many tries/.test(fourth.error), 'a few tries per address a day');
-  // the days are saved: a restart keeps today's songs and results
+  // the leaderboard is public: crude names are turned away, and the owner can hide one by hand
+  const rude = await dpost('start', { id: 'eve55', name: 'F u c k' });
+  assert.ok(rude.status === 400 && /another name/.test(rude.error), 'a crude name is turned away, even spaced out');
+  const { hide, badName } = await import('./names.js');
+  assert.ok(!['Dickens', 'Nazir', 'Hancock', 'Cassie', 'אורי'].some(badName) && ['N1gg3r', 'big ass', 'שרמוטה'].every(badName), 'the filter leaves ordinary names alone');
+  hide(join(dataDir, 'daily'), 'ben');
+  assert.equal((await dget('carl33')).rows.map(r => r.name).join(), 'Anna', 'a hidden name is off the leaderboard for everyone else');
+  assert.ok((await dget('ben22')).rows.some(r => r.name === 'Ben' && r.me), 'the hidden player still sees their own row');
+  (await import('node:fs')).writeFileSync(join(dataDir, 'daily', 'hidden.json'), '[]'); // unhide for the tests below
+  // the days are saved: a restart keeps today's songs and results (saves are gathered for 2s, so let them land first;
+  // on Linux a normal stop writes them out anyway, but Windows can't catch the signal)
+  await new Promise(r => setTimeout(r, 2300));
   srv5.kill();
   srv5 = await serve(dailyEnv);
   const back = await dget('anna1');

@@ -4,6 +4,7 @@
 // The server is in charge: it hands out one song at a time (just the preview), times the guess itself and only tells
 // the year after the guess is in. Starting counts as playing: a refresh carries on where it stopped, clock running.
 // Each day is one small JSON file (today's songs and everyone's tries) in DATA_DIR/daily, so it survives a deploy.
+import { badName, hiddenNames } from './names.js';
 import { mkdirSync, readFileSync, writeFileSync, renameSync, readdirSync, accessSync, constants } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +40,13 @@ export function createDaily({ pool, withPreview, yearPoints, BULL_BONUS, DD_WIN,
   const making = new Map(); // date -> promise while its songs are being picked
   const file = date => join(dir, `${date}.json`);
   const save = day => { const f = file(day.date); writeFileSync(`${f}.tmp`, JSON.stringify(day)); renameSync(`${f}.tmp`, f); };
+  // during play, saves are gathered for a moment: one write covers every guess made in that time (a busy day would
+  // otherwise rewrite the whole file on every tap). Written out before the server stops
+  const dirty = new Map(), FLUSH_MS = 2000;
+  const flush = () => { for (const day of dirty.values()) try { save(day); } catch (e) { console.error('daily save failed', e.message); } dirty.clear(); };
+  const saveSoon = day => { if (!dirty.size) setTimeout(flush, FLUSH_MS).unref(); dirty.set(day.date, day); };
+  for (const sig of ['SIGTERM', 'SIGINT']) process.once(sig, () => { flush(); process.exit(0); });
+  const hidden = hiddenNames(dir);
   function read(date) { try { return JSON.parse(readFileSync(file(date), 'utf8')); } catch { return null; } }
 
   // pick today's songs: shuffled from the whole mix, each one with a working preview, nothing played in the last month,
@@ -96,9 +104,9 @@ export function createDaily({ pool, withPreview, yearPoints, BULL_BONUS, DD_WIN,
   }
   const songMsg = (t, day, now = Date.now()) => ({ n: t.i, preview: day.songs[t.i].preview, left: Math.max(0, t.shownAt + GUESS_MS - now) });
   // finished tries, best first; a tie goes to whoever locked in faster overall
-  const ranked = day => Object.values(day.tries).filter(t => t.done).sort((a, b) => b.points - a.points || a.ms - b.ms || a.done - b.done);
+  const ranked = (day, me) => { const h = hidden(); return Object.values(day.tries).filter(t => t.done && (t === me || !h.has(t.name.toLowerCase()))).sort((a, b) => b.points - a.points || a.ms - b.ms || a.done - b.done); };
   function board(day, me) {
-    const all = ranked(day), row = (t, i) => ({ rank: i + 1, name: t.name, avatar: t.avatar, points: t.points, marks: t.guesses.map(g => tier(g.off)), me: t === me || undefined });
+    const all = ranked(day, me), row = (t, i) => ({ rank: i + 1, name: t.name, avatar: t.avatar, points: t.points, marks: t.guesses.map(g => tier(g.off)), me: t === me || undefined });
     const rows = all.slice(0, BOARD).map(row);
     const mine = me ? all.indexOf(me) : -1;
     if (mine >= BOARD) rows.push(row(me, mine));
@@ -143,17 +151,18 @@ export function createDaily({ pool, withPreview, yearPoints, BULL_BONUS, DD_WIN,
       if (t) return json(res, 200, status(day, t)); // one try a day: a second start just carries on (or shows the result)
       const name = String(m.name ?? '').trim().slice(0, 20);
       if (!name) return json(res, 400, { error: 'Pick a name' });
+      if (badName(name)) return json(res, 400, { error: 'Pick another name, this one goes on a public leaderboard' });
       if (Object.values(day.tries).filter(o => o.ip === ip).length >= TRIES_PER_IP) return json(res, 429, { error: 'Too many tries from this network today. Come back tomorrow' });
       const avatar = AVATAR.test(m.avatar ?? '') ? m.avatar : null;
       const fresh = day.tries[id] = { name, avatar, ip, at: Date.now(), i: 0, shownAt: Date.now(), points: 0, ms: 0, dd: DOUBLE_DOWNS, guesses: [], done: 0 };
-      save(day);
+      saveSoon(day);
       return json(res, 200, status(day, fresh));
     }
     if (!t) return json(res, 409, { error: 'Start the challenge first' });
     settle(t, day);
 
     if (action === '/next') { // the next song starts now (and its clock with it)
-      if (!t.done && !t.shownAt) { t.shownAt = Date.now(); save(day); }
+      if (!t.done && !t.shownAt) { t.shownAt = Date.now(); saveSoon(day); }
       return json(res, 200, status(day, t));
     }
     if (action === '/guess') {
@@ -164,7 +173,7 @@ export function createDaily({ pool, withPreview, yearPoints, BULL_BONUS, DD_WIN,
       const dd = year != null && !!m.dd && t.dd > 0;
       const n = t.i;
       record(t, day, year, dd, Math.min(GUESS_MS, Date.now() - t.shownAt));
-      save(day);
+      saveSoon(day);
       return json(res, 200, { ...status(day, t), last: reveal(t, day, n) });
     }
     return json(res, 404, { error: 'Unknown' });

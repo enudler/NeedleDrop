@@ -40,6 +40,12 @@ const SUSPENSE = +process.env.SUSPENSE || 2200; // the drumroll clip's closing h
 const COUNTDOWN = +(process.env.COUNTDOWN ?? 4000); // ms of 3-2-1-go before the first song of a game
 // a rock hit may also be in the international list: deal it once
 const songKey = s => `${s.artist}|${s.title}`.toLowerCase().replace(/\s*\(.*?\)/g, '').replace(/[^\p{L}\p{N}|]+/gu, '');
+// clips and covers looked up ahead of time (scripts/bake-previews.mjs), so a game rarely has to ask iTunes mid-play
+// (it allows only ~20 lookups a minute). A song missing from the file is looked up live, as before
+try {
+  const baked = JSON.parse(readFileSync(new URL('./previews.json', import.meta.url), 'utf8'));
+  for (const s of Object.values(POOLS).flat()) { const b = baked[songKey(s)]; if (b) [s.preview, s.art] = b; }
+} catch { console.warn('no previews.json: every song is looked up on iTunes when first dealt'); }
 const union = (...lists) => [...new Map(lists.flat().map(s => [songKey(s), s])).values()];
 POOLS.mix = union(POOLS.intl, POOLS.he, POOLS.rock);
 // 'mix', one list ('rock') or a few ('intl,he'): the songs dealt from it, built once per combination

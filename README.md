@@ -53,7 +53,7 @@ Self-hosted on the homeserver at **https://needledrop.omersher.com**. Open to ev
  └──────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Audio never touches the server.** For each song the server asks Apple's public [iTunes Search API](https://performance-partners.apple.com/search-api) for a 30-second preview clip and the album cover, and the browser streams the clip straight from Apple. No API key; results are cached while the server runs.
+- **Audio never touches the server.** For each song the server asks Apple's public [iTunes Search API](https://performance-partners.apple.com/search-api) for a 30-second preview clip and the album cover, and the browser streams the clip straight from Apple. No API key. iTunes allows only about 20 lookups a minute, so every song's clip and cover are looked up ahead of time into [`previews.json`](previews.json) (`node scripts/bake-previews.mjs`, about 45 minutes; run it again after adding songs). A song missing from that file is looked up live, and live results are kept while the server runs.
 - **The server is the referee.** It holds every room in memory, deals the cards, hides the year until a drop is resolved, and broadcasts the state to every phone and TV over websockets.
 - **The whole front end is one file**, [`index.html`](index.html): no build step, no framework.
 
@@ -66,6 +66,8 @@ Self-hosted on the homeserver at **https://needledrop.omersher.com**. Open to ev
   - **Straight in.** The card goes to the name and icon screen, or back to your song if you left halfway. The leaderboard only shows once you've finished.
   - **One try a day.** Once you start, it counts: leaving or refreshing carries on where you were, with the clock still running, and coming back after you finish shows the leaderboard. A try is tied to the phone (its device id; there are no accounts), and one home address may start at most 3 a day.
   - **The server keeps the answers.** It sends one song at a time, only the preview, and times each guess itself; the year comes back only with your guess. A song whose time runs out scores nothing (the double down isn't spent).
+  - **Clean names.** The leaderboard is public, so names with slurs or crude words are turned away (also when spelled with digits or spaces; ordinary names like Dickens or Nazir pass). To take a name off by hand: `docker exec needledrop node hide.js "Name"` (no name lists what's hidden; the list is `daily/hidden.json` under DATA_DIR). Everyone else stops seeing that player; they still see their own row.
+  - **Saving.** Guesses are written to disk in batches every 2 seconds, so a busy day doesn't rewrite the file on every tap; a normal stop or deploy writes out what's waiting.
   - **The crowd on the ruler:** after each song, blue bars on the reveal ruler show how everyone who played it earlier today guessed. No names, just how many picked each year.
   - **Ties** go to whoever locked in faster overall.
   - **Today's songs** are picked from the whole Mix when the first player asks: each has a working preview, one song per artist, and nothing from the last 30 days. They're saved straight away, so a restart or deploy mid-day keeps the same challenge.
@@ -212,6 +214,10 @@ Songs without an iTunes preview are skipped. The years come from the song lists,
 ```
 server.js       HTTP + WebSocket server: rooms, turns, steals, scoring, reactions, heartbeat, /qr
 daily.js        the daily challenge: today's songs, tries, timing, leaderboard (/api/daily, saved under DATA_DIR)
+names.js        the daily leaderboard's name filter and hidden names
+hide.js         hide a name from the daily leaderboard (run inside the container)
+previews.json   every song's clip and cover, looked up ahead of time
+scripts/bake-previews.mjs  fills previews.json from iTunes
 index.html      the whole client: lobby, phone, desktop and TV views, turntable, avatars, turn summary
 fonts/          Inter and Unbounded (variable woff2, OFL), served from here instead of Google Fonts
 songs.json      international songs
