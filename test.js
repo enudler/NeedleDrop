@@ -175,12 +175,13 @@ try {
   assert.equal((await yy.until(m => m.settings?.music === 'mix')).settings.music, 'mix');
   x.send({ t: 'settings', music: 'he' }); // Israeli songs only
   assert.equal((await yy.until(m => m.settings?.music !== 'mix')).settings.music, 'he', 'song pool setting, junk ignored');
+  const hegP = yy.until(m => m.phase === 'guess'); // listen first: with clips saved ahead, the song can land in the same instant as 'loading'
   x.send({ t: 'start' });
   const again = await yy.until(m => m.phase === 'loading');
   assert.equal(again.players[1].ready, false, 'votes reset for the new game');
   assert.equal(again.players[1].tokens, 5, 'new game uses the new steal count');
   assert.deepEqual(again.players.map(p => [p.name, p.late]), [['X', false], ['Y', false], ['Zoe', false]], 'the newcomer plays the next game');
-  const heg = await yy.until(m => m.phase === 'guess');
+  const heg = await hegP;
   assert.ok(heg.current.preview.startsWith('https://'), 'Israeli pool plays a pinned track');
   assert.match(heg.players[0].cards[0].artist, /[֐-׿]/, 'starting card comes from the Israeli list');
   srv2.kill();
