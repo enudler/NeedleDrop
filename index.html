@@ -201,11 +201,6 @@
   .buffering .deck::after { opacity: 1; transition-delay: .4s; } /* only if it lasts: a quick hiccup shows nothing */
   .btn .spin { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
   /* lobby: you, with a way to change your name or icon */
-  .meedit { display: flex; align-items: center; gap: 10px; margin: 14px auto 0; padding: 6px 16px 6px 8px; max-width: 100%; border-radius: 999px; cursor: pointer;
-    background: var(--glass); border: 1px solid var(--line); color: var(--ink); font: 700 15px Inter, sans-serif; }
-  .meedit img { flex: none; width: 32px; height: 32px; border-radius: 50%; image-rendering: pixelated; background: #ffffff14; }
-  .meedit span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .meedit small { flex: none; color: var(--accent); font-size: 13px; font-weight: 800; }
   dialog.me .field { margin-top: 14px; }
   dialog.me .avatars { grid-template-columns: repeat(6, 1fr) !important; gap: 6px; flex: none !important; min-height: 0; max-height: 46vh; overflow-y: auto; margin: 10px -6px 0; padding: 6px; -webkit-mask: none; mask: none; }
   dialog.me .avatars button { border-radius: 12px; padding: 3px 2px 1px; border-width: 1.5px; }
@@ -584,6 +579,14 @@
   #startBtn:disabled { opacity: .55; cursor: default; }
   #readyBtn.on { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
   #readyBtn .ic, #startBtn .ic { height: 18px; vertical-align: -3px; margin-right: 6px; }
+  .dancers.pick figure, figure.me { pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .dancers figure.me { z-index: 2; }
+  figure.me:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+  figure.me figcaption { outline: 2px solid #fff; }
+  figcaption .pen { display: inline-block; line-height: 0; margin-right: 4px; } figcaption .pen .ic { display: inline !important; height: 10px !important; margin: 0 !important; vertical-align: 0 !important; }
+  /* a crowd has no room in the tags: the pencil sits on your dancer instead, and the tags at both ends stay on screen */
+  .dancers.many figure.me .pen { position: absolute; right: 0; bottom: 30px; margin: 0; padding: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px #fff; }
+  @media (max-width: 700px) { .dancers.many figure:first-child figcaption { align-self: flex-start; } .dancers.many figure:last-child figcaption { align-self: flex-end; } }
   /* ready: a small dark badge with a green tick at the end of the name tag */
   figcaption .rdy { display: inline-grid; place-items: center; margin-left: 2px; padding: 2px 3px; border-radius: 99px; background: #0b0a12cc; line-height: 0; }
   figcaption .rdy .ic { display: inline !important; height: 10px !important; }
@@ -1126,7 +1129,6 @@
       <button class="btn hidden" id="readyBtn"></button>
       <button class="btn hidden" id="startBtn">Start game</button>
       <p class="wait hidden" id="hostWait"></p>
-      <button class="meedit hidden" id="meBtn" aria-label="Change your name or icon"></button>
       <div class="reacts"></div>
     </div>
   </section>
@@ -1395,6 +1397,7 @@
   // pixel icons, drawn like the musicians. '.' = empty, 'c' = the surrounding text color
   const IC_PAL = { c: 'currentColor', k: '#15121f', y: '#ffd166', o: '#ff9f43', w: '#fff', r: '#ff5d6c', b: '#5ec8ff', v: '#7c5cff', g: '#2ee6a6', p: '#ff4f8b', d: '#4b4563', s: '#9e98b8', G: '#d9902f', S: '#f1c27d', h: '#c68642', R: '#e63946', D: '#a4161a' };
   const ICONS = {
+    pencil: ['......w.', '.....www', '....www.', '...www..', '..www...', '.www....', '.ww.....', 'w.......'],
     coin: ['..GGGG..', '.GyyyyG.', 'GyywyyyG', 'GywyyyyG', 'GyyyyyyG', 'GyyyyyGG', '.GGyyGG.', '..GGGG..'],
     crown: ['y...y...y', 'yy.yyy.yy', 'yyyyyyyyy', 'yryybyyry', 'yyyyyyyyy', 'GGGGGGGGG'],
     trophy: ['..yyyyyyyy..', 'yyywyyyyyGyy', 'y.ywyyyyyG.y', 'y.ywyyyyyG.y', '.yywyyyyyGy.', '...ywyyyGG..', '....yyyG....', '.....yG.....', '.....yG.....', '...yyyyGG...', '..GGGGGGGG..'],
@@ -2077,14 +2080,17 @@
       }
       document.body.classList.toggle('host', isHost);
       const meP = players[you];
-      $('meBtn').classList.toggle('hidden', !meP);
-      if (meP && $('meBtn').dataset.k !== `${meP.name}:${meP.avatar}`) {
-        $('meBtn').innerHTML = `<img src="${sprite(meP.avatar, 'head')}" alt=""><span dir="auto">${esc(meP.name)}</span><small>Edit</small>`;
-        $('meBtn').dataset.k = `${meP.name}:${meP.avatar}`;
-      }
       if (state.tv && meP && $('myDance').dataset.k !== `${meP.name}:${meP.avatar}`) { // a phone in a TV room: just you, dancing
         $('myDance').innerHTML = dancer(meP.avatar, meP.name);
         $('myDance').dataset.k = `${meP.name}:${meP.avatar}`;
+      }
+      for (const f of document.querySelectorAll('#dancers figure, #myDance figure')) { // your own dancer is the button that changes your name or icon
+        const mine = !!meP && (f.dataset.k === `${meP.name}:${meP.avatar}` || f.dataset.k === `${esc(meP.name)}:${meP.avatar}`);
+        if (mine === f.classList.contains('me')) continue;
+        f.classList.toggle('me', mine);
+        if (!mine) { f.querySelector('.pen')?.remove(); for (const k of ['role', 'tabindex', 'aria-label']) f.removeAttribute(k); continue; }
+        f.setAttribute('role', 'button'); f.tabIndex = 0; f.setAttribute('aria-label', `${meP.name}: change your name or icon`);
+        f.querySelector('figcaption')?.insertAdjacentHTML('afterbegin', `<span class="pen">${icon('pencil')}</span>`);
       }
       prev = { phase, turn };
       return;
@@ -2335,14 +2341,19 @@
   // the players who joined dance, each with their name; the host wears the crown. Nobody on the floor until someone joins
   function dance(d, ps) {
     if (!ps.length) return d.classList.add('hidden'); // nobody to show: hide them, but keep them built (the menu's come back instantly; rebuilding them is slow on a phone)
-    const keys = ps.map(p => `${esc(p.name)}:${p.avatar}`);
+    const keys = ps.map(p => `${p.name}:${p.avatar}`);
     if (d.dataset.keys !== keys.join('|')) { // someone joined or left: keep everyone else mid-move
       const old = new Map([...d.querySelectorAll('figure')].map(f => [f.dataset.k, f]));
       const tmp = document.createElement('div');
-      d.replaceChildren(...ps.map((p, i) => old.get(keys[i]) ?? (tmp.innerHTML = dancer(p.avatar, p.name), tmp.firstChild)));
+      for (const [k, f] of old) if (!keys.includes(k)) f.remove();
+      ps.forEach((p, i) => { // only touch what changed: putting a dancer back in, even in the same spot, restarts its moves
+        const f = old.get(keys[i]) ?? (tmp.innerHTML = dancer(p.avatar, p.name), tmp.firstChild);
+        if (d.children[i] !== f) d.insertBefore(f, d.children[i] ?? null);
+      });
       d.dataset.keys = keys.join('|');
     }
-    d.classList.toggle('hidden', !ps.length);
+    d.classList.remove('hidden');
+    d.classList.toggle('pick', ps === menuCrew); // the menu's crew can be tapped
     d.classList.toggle('many', ps.length > 4); // a crowd: smaller dancers in a staggered front and back row
     d.style.setProperty('--n', ps.length);
   }
@@ -2401,7 +2412,15 @@
     drawMeAvatars();
     $('meName').onkeydown = e => { if (e.key === 'Enter') $('modalBtns').lastElementChild.click(); };
   };
-  $('meBtn').onclick = openMe;
+  for (const id of ['dancers', 'myDance']) {
+    $(id).addEventListener('click', e => {
+      const f = e.target.closest('figure');
+      if (!f) return;
+      if (f.classList.contains('me')) openMe();
+      else if ($('dancers').classList.contains('pick')) swapDancer(f);
+    });
+    $(id).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('figure.me')) { e.preventDefault(); openMe(); } });
+  }
   $('modalExtra').addEventListener('click', e => { const b = e.target.closest('[data-me-av]'); if (b && meOpen) { meDraft.avatar = b.dataset.meAv; drawMeAvatars(); } });
   // waiting on the server (create / join / save): a spinner on the button, and a way out if it never answers
   let busyT = 0;
@@ -3158,6 +3177,13 @@
   // the main menu's dance floor: 4 random musicians, a new crew every time you come back to it
   const menuCrew = FIG_IDS.toSorted(() => Math.random() - .5).slice(0, 4).map(id => ({ name: '', avatar: id })); // four per visit, the same each time you come back
   const menuDance = () => dance($('dancers'), menuCrew);
+  // tap a menu dancer: someone who isn't on the floor takes their spot
+  function swapDancer(f) {
+    const i = [...$('dancers').children].indexOf(f), rest = FIG_IDS.filter(id => !menuCrew.some(m => m.avatar === id));
+    if (i < 0 || !rest.length) return;
+    menuCrew[i] = { name: '', avatar: rest[Math.random() * rest.length | 0] };
+    menuDance();
+  }
   function showForm(m) {
     if (!m) document.activeElement?.blur?.(); // leaving a form: close the keyboard now, so the menu fits the full screen
     requestAnimationFrame(fitPage);

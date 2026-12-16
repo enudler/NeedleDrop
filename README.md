@@ -71,7 +71,7 @@ Self-hosted on the homeserver at **https://needledrop.omersher.com**. Open to ev
   - **The crowd on the ruler:** after each song, blue bars on the reveal ruler show how everyone who played it earlier today guessed. No names, just how many picked each year.
   - **Ties** go to whoever locked in faster overall.
   - **Today's songs** are picked from the whole Mix when the first player asks: each has a working preview, one song per artist, and nothing from the last 30 days. They're saved straight away, so a restart or deploy mid-day keeps the same challenge.
-- **Changed your mind?** In the lobby, tap your name (the **Edit** pill under the Ready button) to pick a different name or icon. The same rules as joining apply: the name and the icon must be free in that room. A refresh after that keeps the new name.
+- **Changed your mind?** In the lobby, tap your own dancer or name tag (the one with the pencil) to pick a different name or icon. The same rules as joining apply: the name and the icon must be free in that room. A refresh after that keeps the new name.
 - **No frozen buttons:** Create room, Join room and Open the TV lobby show a spinner while the server answers. If it doesn't answer within 15 seconds, the button comes back with a message to try again.
 - **Ready up:** in the lobby every player taps Ready (it pulses until they do); the host's Start button lights up once everyone is ready.
 - **TV podium:** at the end of a game the TV reveals 3rd, then 2nd, then the winner, Kahoot style.
@@ -85,7 +85,7 @@ Self-hosted on the homeserver at **https://needledrop.omersher.com**. Open to ev
 - **Pick the music:** the host picks the songs from the lobby's Settings (gear) button. **Mix** turns on every list (Global, Israeli and Rock). From there, tapping a list plays just that one, more lists can be tapped on or off, and once all three are on it's Mix again.
 - **Turn summary:** after every drop, a card shows the song and year and who won it: nailed it, missed, or stolen (and whose steals missed), with the standings underneath. Whoever overtakes someone slides up past them.
 - **TV mirrors the active phone:** while a player picks a spot, the TV shows the same gap and scrolls their timeline along with their phone.
-- **A dance floor in the lobby:** everyone who joins dances with their name under the how-to-play (on the TV, along the bottom). Phones that joined a TV room show just their own dancer.
+- **A dance floor in the lobby:** everyone who joins dances with their name under the how-to-play (on the TV, along the bottom). Phones that joined a TV room show just their own dancer. On the main menu, tap a dancer and someone new takes their spot.
 - **Fair draws:** you're never dealt a song from a year that's already on your timeline, so a drop is never a tie.
 - **Rules you can tweak:** behind the gear button, the host sets the song list, the cards needed to win, the steals per player, the time to place and the steal timer.
 - **Smooth song changes and a volume slider:** the old song fades out before the next one starts; on a computer there's a volume slider under the record.
