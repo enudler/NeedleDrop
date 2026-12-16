@@ -581,7 +581,8 @@
   #readyBtn .ic, #startBtn .ic { height: 18px; vertical-align: -3px; margin-right: 6px; }
   .dancers.pick figure, figure.me { pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .dancers figure.me { z-index: 2; }
-  figure.me:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+  figure.me:focus { outline: none; }
+  body.kbd figure.me:focus { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
   figure.me figcaption { outline: 2px solid #fff; }
   figcaption .pen { display: inline-block; line-height: 0; margin-right: 4px; } figcaption .pen .ic { display: inline !important; height: 10px !important; margin: 0 !important; vertical-align: 0 !important; }
   /* a crowd has no room in the tags: the pencil sits on your dancer instead, and the tags at both ends stay on screen */
@@ -2412,11 +2413,14 @@
     drawMeAvatars();
     $('meName').onkeydown = e => { if (e.key === 'Enter') $('modalBtns').lastElementChild.click(); };
   };
+  // the outline on your dancer is for people moving around with Tab. (:focus-visible isn't enough: typing your name counts as a keyboard)
+  addEventListener('keydown', e => { if (e.key === 'Tab') document.body.classList.add('kbd'); }, true);
+  addEventListener('pointerdown', () => document.body.classList.remove('kbd'), true);
   for (const id of ['dancers', 'myDance']) {
     $(id).addEventListener('click', e => {
       const f = e.target.closest('figure');
       if (!f) return;
-      if (f.classList.contains('me')) openMe();
+      if (f.classList.contains('me')) { if (!document.body.classList.contains('kbd')) f.blur(); openMe(); } // closing the pop-up hands focus back: after a tap there's nothing to outline
       else if ($('dancers').classList.contains('pick')) swapDancer(f);
     });
     $(id).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('figure.me')) { e.preventDefault(); openMe(); } });
