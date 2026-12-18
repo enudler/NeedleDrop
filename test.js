@@ -62,6 +62,18 @@ try {
   c.send({ t: 'join', name: 'Ann', room: code, id: 'other-phone' });
   assert.match((await c.until(m => m.error)).error, /already in this room/);
 
+  // the host nudges Ben, who isn't ready yet: Ben's phone hears about it. Only the host can nudge, and only once every few seconds
+  let nudges = 0, annNudged = false;
+  b.ws.addEventListener('message', e => { if (JSON.parse(e.data).nudge) nudges++; });
+  a.ws.addEventListener('message', e => { if (JSON.parse(e.data).nudge) annNudged = true; });
+  b.send({ t: 'nudge', name: 'Ann' });
+  a.send({ t: 'nudge', name: 'Ben' });
+  assert.equal((await b.until(m => m.nudge)).nudge.name, 'Ann');
+  a.send({ t: 'nudge', name: 'Ben' });
+  await new Promise(r => setTimeout(r, 300));
+  assert.equal(nudges, 1, 'a second nudge right away is dropped');
+  assert.equal(annNudged, false, 'a guest cannot nudge');
+
   a.send({ t: 'start' }); // Ben isn't ready yet
   assert.match((await a.until(m => m.error)).error, /Waiting for Ben to get ready/);
   b.send({ t: 'ready', ready: false });

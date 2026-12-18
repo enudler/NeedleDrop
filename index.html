@@ -361,16 +361,29 @@
   .yp.rev .pin.edge .face { width: auto; } .yp.rev .pin.edge .faces { gap: 2px; }
   .yp.rev .pin.edge img { width: 22px; height: 22px; box-shadow: none; }
   .yp.rev .pin.edge small { display: block; white-space: nowrap; margin: 0; padding: 0; background: none; box-shadow: none; font-size: 12px; color: var(--ink); }
-  .yp.rev .ynudge, .yp.rev .yhint { visibility: hidden; }
+  .yp.rev .yhint { visibility: hidden; } .yp.rev .ynudge { display: none; } /* the answer gets the full width, for your result under it */
   .yp.rev .rtrack { --rh: 80px; transition: height .4s ease-out; }
   .yp.rev .yval b { background: linear-gradient(135deg, var(--gold), #fff 60%, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .yp.rev .needle { z-index: 2; height: 46px; background: linear-gradient(#fff, var(--gold)); box-shadow: 0 0 20px var(--gold); } .yp.rev .needle::before { border-top-color: var(--gold); }
+  .yp.rev .needle { z-index: 2; height: 46px; background: linear-gradient(#fff, var(--gold)); box-shadow: 0 0 20px var(--gold); } .yp.rev .needle::before { display: none; } /* no arrow over the year labels in the reveal */
   .yp.rev .pin { bottom: calc(72px + var(--row) * var(--rh)); left: 50%; --stem: calc(58px + var(--row) * var(--rh)); }
   /* once the ruler lands, the needle grows up to the big number, so the eye follows it down to the answer's spot; pins stay on top of it */
   .yp.rev .ruler { position: relative; z-index: 3; }
   .yp.rev .needle { transition: height .5s cubic-bezier(.2, .8, .2, 1); }
   .yp.rev.landed .needle { height: calc(100% + 8px); width: 3px; background: linear-gradient(#fff0, var(--gold) 30%, #fff); }
   .yp.rev .pin small { display: none; } /* the ruler under it already says the year */
+  /* your own result right under the answer: "Bullseye! +25" in gold, or your guess, how far off and the points; then your place */
+  .yme { display: none; }
+  .yp.rev.landed .yme:not(:empty) { display: flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; margin: 6px auto 0; padding: 5px 14px; border-radius: 99px;
+    font: 800 14px Inter, sans-serif; white-space: nowrap; color: var(--ink); background: #1b1729e6; box-shadow: inset 0 0 0 2px var(--accent); animation: bump .5s; }
+  .yme .ic { height: 16px; } .yme b { font: 800 16px var(--display); } .yme em { font-style: normal; color: var(--dim); font-weight: 700; } .yme em.p1 { color: var(--gold); }
+  .yp.rev.landed .yme { position: relative; z-index: 4; } /* over the needle that grows up to the big number */
+  .yp.rev.landed .yme.bull { font-size: 17px; letter-spacing: .02em; text-transform: uppercase; color: #1a1206; background: linear-gradient(90deg, #ffd166, #ff9f43); box-shadow: 0 0 26px #ffb34799; }
+  .yme.bull b, .yme.bull em { color: #1a1206 !important; }
+  /* your chip at the ruler's edge stands out; more than three at one edge fold into "+N more" */
+  .yp.rev .pin.edge.me { background: #3a1733f0; box-shadow: 0 0 0 2px var(--accent); }
+  .yp.rev .pin.edge.me small { color: #fff; }
+  .yp.rev .pin.edge small em { font-style: normal; color: var(--dim); font-weight: 700; }
+  .yp.rev .pin.fold { display: none; }
   .fadein { animation: fadein .6s ease-out; } @keyframes fadein { from { opacity: 0; translate: 0 10px; } }
   .yr-ruler { --rh: 96px; position: relative; height: max(230px, calc(80px + var(--rows, 1) * var(--rh))); margin: 0 22px; }
   body.crowd .yr-ruler { zoom: min(1, calc(260 / (80 + 96 * var(--rows, 1)))); } /* a crowd's pins stacked 3-4 high: shrink them instead of growing the ruler */
@@ -407,6 +420,14 @@
   .pin .pts { font: 800 14px var(--display); color: var(--ok); margin-bottom: 2px; animation: ptsIn .4s 1.7s cubic-bezier(.3,1.8,.5,1) backwards; text-shadow: 0 2px 8px #000; }
   .pin.bull img { box-shadow: 0 0 0 3px var(--gold), 0 0 22px var(--gold); }
   .pin.me small { background: var(--accent); }
+  .yp.rev .pin.me { z-index: 2; }
+  .yp.rev .pin.me:not(.edge) .face.me img { width: 46px; height: 46px; animation: meGlow 1.2s ease-in-out infinite alternate; }
+  .yp.rev .pin.me.edge .face.me img { animation: meGlow 1.2s ease-in-out infinite alternate; }
+  .yp.rev .pin.edge.me { animation: pinDrop .5s calc(var(--i) * .12s) cubic-bezier(.3,1.6,.5,1) backwards, meChip 1.2s ease-in-out infinite alternate; }
+  @keyframes meGlow { from { box-shadow: 0 0 0 3px var(--accent), 0 0 8px 1px var(--accent); } to { box-shadow: 0 0 0 3px #fff, 0 0 22px 6px var(--accent); } }
+  @keyframes meChip { to { box-shadow: 0 0 0 2px #fff, 0 0 18px 2px var(--accent); } }
+  .yp.rev .pin.me.bull .face.me img { animation-name: meGlowGold; }
+  @keyframes meGlowGold { from { box-shadow: 0 0 0 3px var(--gold), 0 0 10px 2px var(--gold); } to { box-shadow: 0 0 0 3px #fff, 0 0 26px 8px var(--gold); } }
   .truth { position: absolute; top: 18px; bottom: 26px; width: 3px; translate: -50% 0; transform-origin: top; border-radius: 3px;
     background: linear-gradient(var(--gold), #ffd16655); box-shadow: 0 0 18px rgba(255,209,102,.6); animation: truthIn .6s 1s cubic-bezier(.3,1.4,.5,1) backwards; }
   .truth b { position: absolute; top: 0; left: 50%; translate: -50% -100%; background: var(--gold); color: var(--bg); font: 800 17px var(--display); padding: 3px 11px; border-radius: 99px; box-shadow: 0 6px 20px rgba(255,209,102,.5); }
@@ -479,6 +500,7 @@
   .row.turn { background: hsl(var(--h) 60% 50% / .14); box-shadow: inset 0 0 0 1px hsl(var(--h) 90% 65% / .7); border-top-color: transparent; }
   .row.turn + .row { border-top-color: transparent; }
   .row.off { opacity: .45; }
+  .row.me { box-shadow: inset 0 0 0 2px var(--accent); } /* your row in the Bullseye standings (the sticky title sits over the top) */
   .row .who span { display: block; overflow: hidden; text-overflow: ellipsis; }
   .placing { align-self: center; font-size: 12px; font-weight: 700; color: hsl(var(--h) 95% 75%); }
   .score { flex: none; min-width: 48px; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
@@ -579,8 +601,30 @@
   #startBtn:disabled { opacity: .55; cursor: default; }
   #readyBtn.on { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
   #readyBtn .ic, #startBtn .ic { height: 18px; vertical-align: -3px; margin-right: 6px; }
+  /* not ready yet: a big green button that glows and shimmers until it's tapped (it was easy to miss among the pink ones) */
+  /* the host's Start: a quiet status line while people get ready, then the same big green glow as Ready */
+  #startBtn.waiting { height: auto; min-height: 0; padding: 14px 16px; opacity: 1; background: none; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--dim); font-size: 15px; font-weight: 700; white-space: normal; }
+  #readyBtn.cta, #startBtn.cta { position: relative; overflow: hidden; height: 64px; font-size: 21px; letter-spacing: .01em; color: #062b1f;
+    background: linear-gradient(135deg, #5dffc4, var(--ok) 55%, #19b884); animation: readyGlow 1.6s ease-in-out infinite; }
+  #readyBtn.cta .ic, #startBtn.cta .ic { height: 22px; vertical-align: -4px; margin-right: 8px; }
+  #readyBtn.cta::after, #startBtn.cta::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, #fff0 35%, #ffffff8c 50%, #fff0 65%); translate: -100% 0; animation: readyShine 2.4s ease-in-out infinite; pointer-events: none; }
+  @keyframes readyGlow { 0%, 100% { scale: 1; box-shadow: 0 0 0 0 #2ee6a6aa, 0 10px 30px -10px #2ee6a6; } 50% { scale: 1.035; box-shadow: 0 0 0 7px #2ee6a600, 0 0 40px 2px #2ee6a6aa; } }
+  #readyBtn.cta.nudged { height: 76px; font-size: 20px; animation: readyNudge .6s 6; }
+  @keyframes readyNudge { 0%, 100% { translate: 0 0; scale: 1.05; box-shadow: 0 0 0 4px #fff, 0 0 60px 10px #2ee6a6; filter: brightness(1.15); }
+    20%, 60% { translate: -9px 0; } 40%, 80% { translate: 9px 0; } 50% { box-shadow: 0 0 0 4px #2ee6a6, 0 0 30px 2px #2ee6a6; filter: none; } }
+  @keyframes readyShine { 0%, 40% { translate: -100% 0; } 100% { translate: 100% 0; } }
+  @media (prefers-reduced-motion: reduce) { #readyBtn.cta, #readyBtn.cta::after, #startBtn.cta, #startBtn.cta::after { animation: none; } }
   .dancers.pick figure, figure.me { pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .dancers figure.me { z-index: 2; }
+  /* the host can tap a dancer who isn't ready to nudge them: a "Hey!" bubble and a wiggle */
+  .dancers figure.poke { pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .dancers figure.poke:focus { outline: none; } body.kbd .dancers figure.poke:focus { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+  .dancers figure.poked { animation: pokeWiggle .5s; }
+  .dancers figure.poked::before { content: 'Hey!'; position: absolute; left: 50%; top: -6px; translate: -50% -100%; z-index: 3; padding: 4px 10px; border-radius: 12px; white-space: nowrap;
+    font: 800 14px var(--display); color: #062b1f; background: var(--ok); box-shadow: 0 6px 16px #0008; animation: heyPop 4s ease-out forwards; pointer-events: none; }
+  @keyframes pokeWiggle { 25% { rotate: -8deg; } 50% { rotate: 7deg; } 75% { rotate: -4deg; } }
+  @keyframes heyPop { 0% { opacity: 0; scale: .4; } 8%, 75% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
+  #startBtn.waiting small { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 600; opacity: .8; }
   figure.me:focus { outline: none; }
   body.kbd figure.me:focus { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
   figure.me figcaption { outline: 2px solid #fff; }
@@ -865,6 +909,15 @@
   body.tv .again b .ic { height: 2.2vh; }
   body.tv .again i { font-size: 1.8vh; }
   .standings .gone { color: var(--dim); font-style: italic; }
+  /* a crowd at the end: one slim line each, the buttons stay in view */
+  dialog.win.many .standings { margin-top: 6px; } dialog.win.many .standings li { padding: 1px 10px 1px 6px; gap: 8px; min-height: 32px; }
+  dialog.win.many .standings .av { width: 26px; height: 26px; } dialog.win.many .standings li > span:not(.av) { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; }
+  dialog.win.many .standings .pl { flex: none; width: 18px; text-align: center; font: 800 14px var(--display); color: var(--dim); } dialog.win.many .standings li:first-child .pl { color: var(--gold); }
+  dialog.win.many .standings .ic.in { flex: none; height: 13px; }
+  dialog.win.many .standings li.me { box-shadow: inset 0 0 0 2px var(--accent); }
+  dialog.win.many .standings li small { white-space: nowrap; font-size: 13px; }
+  .again.slim { padding: 6px 10px; } .again.slim p { margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; } .again p .ic { height: 13px; } .again:not(.slim) p .ic { display: none; }
+  dialog.win.many .modal-btns { position: sticky; bottom: -20px; margin: 10px -20px -20px; padding: 10px 20px 20px; background: linear-gradient(#1a1626ee, #14111f 30%); z-index: 2; }
   dialog.win.many .again { margin-top: 8px; padding: 6px 6px 4px; } dialog.win.many .again p { margin-bottom: 4px; } dialog.win.many .again span { width: 40px; } dialog.win.many .again img { width: 26px; height: 26px; }
   .btn.wait { background: var(--glass); box-shadow: inset 0 0 0 1px var(--line); color: var(--dim); cursor: default; }
   .standings { margin: 14px 0 0; padding: 0; list-style: none; text-align: left; }
@@ -1126,10 +1179,10 @@
     </div>
     <div class="lobby-players">
       <p class="note hidden" id="lobbyMsg"></p>
-      <div class="howto" id="howto"></div>
       <button class="btn hidden" id="readyBtn"></button>
       <button class="btn hidden" id="startBtn">Start game</button>
       <p class="wait hidden" id="hostWait"></p>
+      <div class="howto" id="howto"></div>
       <div class="reacts"></div>
     </div>
   </section>
@@ -1164,7 +1217,7 @@
     <div class="board">
     <!-- Bullseye: spin the ruler to a year (phones), then everyone's pins on a ruler around the real year -->
     <div class="yp hidden" id="yp">
-      <div class="yp-head"><button class="ynudge" id="yMinus" aria-label="One year earlier"></button><div class="yval"><small id="yLbl">Your guess</small><b id="yVal">····</b></div><button class="ynudge" id="yPlus" aria-label="One year later"></button></div>
+      <div class="yp-head"><button class="ynudge" id="yMinus" aria-label="One year earlier"></button><div class="yval"><small id="yLbl">Your guess</small><b id="yVal">····</b><span class="yme" id="yMe"></span></div><button class="ynudge" id="yPlus" aria-label="One year later"></button></div>
       <div class="ruler-wrap"><div class="ruler" id="ruler"><div class="rtrack" id="rtrack"></div></div><i class="needle"></i></div>
       <p class="yhint">Swipe the ruler · arrows for one year</p>
     </div>
@@ -1885,6 +1938,7 @@
       if (state?.daily) return; // playing the daily challenge: nothing from rooms
       if (m.revealLeft) m.revealAt = Date.now() + m.revealLeft; // the summary times its fade-out off this
       if (m.react) return flyReact(m.react);
+      if (m.nudge) return nudged(m.nudge);
       if (m.taken) { takenIcons = new Set(m.taken); checking(false); if (!state) drawAvatars(); if (roomParam && m.room === null && !m.locked && !m.error) deadInvite(); if (!m.error) return; }
       if (m.phase) unpend();
       if (m.preload) { if (tvMode || !state?.tv) preload(m.preload); return; } // next song: only screens that play music
@@ -2054,15 +2108,17 @@
       const go = players.length >= 2 && !waitingOn.length;
       $('startBtn').disabled = !go;
       $('startBtn').classList.toggle('cta', go);
-      $('startBtn').innerHTML = players.length < 2 ? 'Waiting for players to join' : go ? 'Start game'
-        : `Waiting for ${waitingOn.length === 1 ? esc(waitingOn[0].name) : `${waitingOn.length} players`} to get ready`;
+      $('startBtn').classList.toggle('waiting', !go); // until then it's a status line, not a button: the host is always ready
+      const names = waitingOn.map(p => esc(p.name)), who = names.length > 3 ? `${names.length} players` : names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+      $('startBtn').innerHTML = players.length < 2 ? 'Waiting for players to join…' : go ? `${icon('arrowR')}Start game`
+        : `Waiting for ${who} to get ready…${state.tv ? '' : `<small>Tap ${names.length === 1 ? 'their dancer' : 'a dancer'} to give them a nudge</small>`}`;
       $('readyBtn').classList.toggle('cta', !meReady);
       $('readyBtn').classList.toggle('on', meReady);
-      $('readyBtn').innerHTML = meReady ? `${icon('check')}Ready! Tap to undo` : "I'm ready";
+      if (meReady || !$('readyBtn').classList.contains('nudged')) $('readyBtn').innerHTML = meReady ? `${icon('check')}Ready! Tap to undo` : "Tap when you're ready"; // a nudge keeps its "… is waiting" for a moment
     }
     $('hostWait').classList.toggle('hidden', phase !== 'lobby' || isHost);
     $('hostWait').textContent = !host ? 'Scan the code with your phone to join'
-      : !meReady ? `Tap Ready, then ${host} can start the game` : waitingOn.length ? `Waiting for ${waitingOn.map(p => p.name).join(', ')} to get ready…` : `Everyone's ready. Waiting for ${host} to start…`;
+      : !meReady ? `Once everyone's ready, ${host} starts the game` : waitingOn.length ? `Waiting for ${waitingOn.map(p => p.name).join(', ')} to get ready…` : `Everyone's ready. Waiting for ${host} to start…`;
     if (phase === 'lobby') {
       $('podium').hidePopover?.();
       if ($('roomCode').textContent !== code) $('roomCode').innerHTML = [...code].map(c => `<span>${c}</span>`).join(''); // don't replay the intro
@@ -2077,6 +2133,12 @@
         const p = players.find((q, i) => f.dataset.k === `${q.name}:${q.avatar}` || f.dataset.k === `${esc(q.name)}:${q.avatar}`);
         const r = !!p && (p === players[0] || p.ready), cap = f.querySelector('figcaption');
         f.classList.toggle('ready', r);
+        const poke = isHost && !!p && !r && p.online !== false && !state.tv; // the host can nudge them
+        if (poke !== f.classList.contains('poke')) {
+          f.classList.toggle('poke', poke);
+          if (poke) { f.setAttribute('role', 'button'); f.tabIndex = 0; f.setAttribute('aria-label', `Nudge ${p.name} to get ready`); f.dataset.n = p.name; }
+          else if (!f.classList.contains('me')) for (const k of ['role', 'tabindex', 'aria-label']) f.removeAttribute(k);
+        }
         if (cap && !!cap.querySelector('.rdy') !== r) r ? cap.insertAdjacentHTML('beforeend', `<span class="rdy">${icon('check')}</span>`) : cap.querySelector('.rdy').remove();
       }
       document.body.classList.toggle('host', isHost);
@@ -2421,9 +2483,13 @@
       const f = e.target.closest('figure');
       if (!f) return;
       if (f.classList.contains('me')) { if (!document.body.classList.contains('kbd')) f.blur(); openMe(); } // closing the pop-up hands focus back: after a tap there's nothing to outline
+      else if (f.classList.contains('poke')) nudge(f);
       else if ($('dancers').classList.contains('pick')) swapDancer(f);
     });
-    $(id).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('figure.me')) { e.preventDefault(); openMe(); } });
+    $(id).addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('figure.me')) { e.preventDefault(); openMe(); }
+      else if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('figure.poke')) { e.preventDefault(); nudge(e.target.closest('figure.poke')); }
+    });
   }
   $('modalExtra').addEventListener('click', e => { const b = e.target.closest('[data-me-av]'); if (b && meOpen) { meDraft.avatar = b.dataset.meAv; drawMeAvatars(); } });
   // waiting on the server (create / join / save): a spinner on the button, and a way out if it never answers
@@ -2449,6 +2515,27 @@
     const img = imgs[Math.random() * imgs.length | 0];
     img.src = danceSprite(img.dataset.id, DANCES[Math.random() * DANCES.length | 0]);
   }, 2500);
+
+  // the host taps a dancer who isn't ready: a "Hey!" over them here, and on their phone a buzz, a pop-up and a shaking Ready button
+  const nudge = f => {
+    if (f.classList.contains('poked')) return; // the server takes one every 4 seconds anyway
+    send({ t: 'nudge', name: f.dataset.n });
+    navigator.vibrate?.(20);
+    f.classList.add('poked');
+    setTimeout(() => f.classList.remove('poked'), 4000);
+  };
+  // on the nudged phone: no pop-up, just a buzz and the Ready button itself: it says who's waiting, grows, shakes and flashes for a few seconds
+  let nudgeT;
+  function nudged({ name }) {
+    if (state?.phase !== 'lobby' || state.players[state.you]?.ready) return;
+    navigator.vibrate?.([180, 90, 180]);
+    const b = $('readyBtn');
+    b.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    b.innerHTML = `${esc(name)} is waiting · tap here!`;
+    b.classList.remove('nudged'); b.offsetWidth; b.classList.add('nudged');
+    clearTimeout(nudgeT);
+    nudgeT = setTimeout(() => { b.classList.remove('nudged'); if (state?.phase === 'lobby' && !state.players[state.you]?.ready) b.innerHTML = "Tap when you're ready"; }, 3600);
+  }
 
   // short pop-up when a new turn starts, so nobody misses whose go it is
   let toastTimer;
@@ -2559,6 +2646,7 @@
   function clearRulerReveal() {
     cancelAnimationFrame(yRevRaf); clearTimeout(yRevT);
     $('yp').classList.remove('rev', 'landed');
+    $('yMe').innerHTML = '';
     $('rtrack').querySelectorAll('.pin').forEach(p => p.remove());
     $('rtrack').style.height = '';
   }
@@ -2587,17 +2675,43 @@
       if (o.x - o.half < L + 2 * CH) side.l = Math.max(side.l, row);
       if (o.x + o.half > R - 2 * CH) side.r = Math.max(side.r, row);
     }
-    // off screen: a small chip at that edge ("← 1964"), the nearest at the bottom
-    for (const o of pins.filter(o => !inView(o)).sort((a, b) => Math.abs(a.x - (L + R) / 2) - Math.abs(b.x - (L + R) / 2))) {
-      const left = o.x < (L + R) / 2, s = left ? side.l : side.r;
-      if (!(left ? stack.l : stack.r)) stack[left ? 'l' : 'r'] = s < 0 ? 0 : Math.ceil(((s + 1) * 80 + 6) / 32); // chips wait above a pin at that edge
-      const k = left ? stack.l++ : stack.r++;
-      put(o, (left ? L + CH : R - CH) - o.x, k, true, left ? `← ${o.p.dataset.year}` : `${o.p.dataset.year} →`);
+    // off screen: a small chip at that edge ("← 1964"), yours first, then the nearest at the bottom. A crowd far off at one edge:
+    // three chips, the last one saying how many more, so the ruler doesn't grow past the standings
+    const mine = o => o.p.classList.contains('me'), MAXE = 3, shown = { l: [], r: [] }, folded = { l: 0, r: 0 };
+    for (const o of pins.filter(o => !inView(o)).sort((a, b) => mine(b) - mine(a) || Math.abs(a.x - (L + R) / 2) - Math.abs(b.x - (L + R) / 2))) {
+      const left = o.x < (L + R) / 2, k0 = left ? 'l' : 'r', s = side[k0];
+      if (shown[k0].length >= MAXE) { o.p.classList.add('fold'); folded[k0] += o.p.querySelectorAll('.face').length; continue; }
+      o.p.classList.remove('fold');
+      if (!stack[k0]) stack[k0] = s < 0 ? 0 : Math.ceil(((s + 1) * 80 + 6) / 32); // chips wait above a pin at that edge
+      const k = stack[k0]++, y = o.p.dataset.year, you = mine(o) ? 'You ' : '';
+      put(o, 0, k, true, left ? `${you}← ${y}` : `${you}${y} →`);
+      const hw = Math.max(CH, o.p.offsetWidth / 2); // its real width: "You 1961 →" is wider than the rest
+      o.p.style.translate = `calc(-50% + ${((left ? L + hw : R - hw) - o.x).toFixed(1)}px) 0`;
+      shown[k0].push(o);
     }
+    for (const k0 of ['l', 'r']) if (folded[k0]) {
+      const o = shown[k0].at(-1);
+      o.p.querySelector('small').insertAdjacentHTML('beforeend', ` <em>+${folded[k0]} more</em>`);
+      const hw = Math.max(CH, o.p.offsetWidth / 2);
+      o.p.style.translate = `calc(-50% + ${((k0 === 'l' ? L + hw : R - hw) - o.x).toFixed(1)}px) 0`;
+    }
+    for (const o of pins.filter(inView)) o.p.classList.remove('fold');
     $('rtrack').style.height = `${Math.max(152 + Math.max(0, rows.length - 1) * 80, 110 + Math.max(stack.l, stack.r) * 32)}px`;
+  }
+  const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+  function drawMe(withPlace) {
+    const { result: r, players, you } = state, me = players?.[you], el = $('yMe');
+    if (!el || !me || !r) return;
+    const g = r.guesses.find(x => x.name === me.name), place = 1 + players.filter(q => q.score > me.score).length;
+    const at = withPlace && players.length > 1 ? `<em class="${place === 1 ? 'p1' : ''}">· ${ordinal(place)} of ${players.length}</em>` : '';
+    el.classList.toggle('bull', g?.off === 0);
+    el.innerHTML = !g || g.year == null ? `You didn't guess ${at}`
+      : g.off === 0 ? `Bullseye! <b>${sgn(g.pts)}</b> ${at}`
+      : `You · ${g.year} · ${g.off} off · <b class="${tier(g.pts)}">${sgn(g.pts)}</b> ${ddTag(g, true)} ${at}`;
   }
   function rulerReveal(animate) {
     clearRulerReveal();
+    drawMe(!animate);
     const { result: r, players, you, span: [lo, hi] } = state, me = players[you], y = r.year;
     const ruler = $('ruler'), track = $('rtrack');
     $('yp').classList.add('rev');
@@ -2683,7 +2797,7 @@
       const txt = phase === 'guess' ? (p.acted ? `${icon('check')} Locked in ${ddTag({ dd: p.doubled })}` : 'Thinking…')
         : phase === 'reveal' && g ? (g.year == null ? 'No guess' : `${g.year} · ${g.off === 0 ? 'spot on!' : `${g.off} off`} ${ddTag(g, true)}`) : '';
       const add = phase === 'reveal' && g && !counted ? `<b class="add ${tier(g.pts)}">${sgn(g.pts)}</b>` : '';
-      return `<div class="row ${p.online ? '' : 'off'} ${phase === 'guess' && p.acted ? 'done' : ''}" data-n="${esc(p.name)}" style="--h:${hue(p.name)}">
+      return `<div class="row ${p.online ? '' : 'off'} ${phase === 'guess' && p.acted ? 'done' : ''} ${players.indexOf(p) === you ? 'me' : ''}" data-n="${esc(p.name)}" style="--h:${hue(p.name)}">
         <span class="place ${place === 1 && sc(p) > 0 ? 'p1' : ''}">${place}</span>
         <div class="who">${avatar({ ...p, score: sc(p) }, top)}<span>${players.indexOf(p) === you ? 'You' : esc(p.name)}</span></div>
         <div class="ybar"><i style="width:${Math.min(100, sc(p) / top * 100)}%"></i><span>${txt}</span>${add}</div>
@@ -2710,6 +2824,14 @@
         const a = first.get(n), b = r.getBoundingClientRect(), dx = a ? a.left - b.left : 0, dy = a ? a.top - b.top : 0;
         if (dx || dy) r.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 750, easing: 'cubic-bezier(.3,1.3,.5,1)' });
       }
+      drawMe(true); // your place, now that the points are in
+      setTimeout(() => { // a crowd: the standings box (not the page) scrolls to your row, once the rows have settled
+        const box = $('others').closest('.everyone'), row = $('others').querySelector('.row.me');
+        if (!box || !row || box.scrollHeight <= box.clientHeight) return;
+        const b = box.getBoundingClientRect(), w = row.getBoundingClientRect(), head = 34; // the sticky title over the top rows
+        if (w.top < b.top + head) box.scrollBy({ top: w.top - b.top - head, behavior: 'smooth' });
+        else if (w.bottom > b.bottom) box.scrollBy({ top: w.bottom - b.bottom + 4, behavior: 'smooth' });
+      }, 800);
     }, 550);
   }
   function renderYears(entered) {
@@ -2970,10 +3092,10 @@
 
   // who's in for another round: everyone in the room now (newcomers too), a tick on the ones who are. The host always is
   const isIn = p => p.ready || p === state.players[0];
-  const againHtml = () => {
+  const againHtml = (slim = false) => { // slim: just the count; the standings below tick off who's in
     const ps = state.players.filter(p => p.online !== false || isIn(p)), n = ps.filter(isIn).length, all = ps.length > 1 && n === ps.length;
-    return `<div class="again${all ? ' all' : ''}"><p>${all ? 'Everyone wants another round!' : `${n} of ${ps.length} want another round`}</p>
-      <div>${ps.map(p => `<span class="${isIn(p) ? 'in' : ''}"><b><img src="${sprite(p.avatar, 'head')}" alt="">${isIn(p) ? icon('check') : ''}</b><i dir="auto">${p === state.players[state.you] ? 'You' : esc(p.name)}</i></span>`).join('')}</div></div>`;
+    return `<div class="again${all ? ' all' : ''}${slim ? ' slim' : ''}"><p>${icon('check')}${all ? 'Everyone wants another round!' : `${n} of ${ps.length} want another round`}</p>
+      ${slim ? '' : `<div>${ps.map(p => `<span class="${isIn(p) ? 'in' : ''}"><b><img src="${sprite(p.avatar, 'head')}" alt="">${isIn(p) ? icon('check') : ''}</b><i dir="auto">${p === state.players[state.you] ? 'You' : esc(p.name)}</i></span>`).join('')}</div>`}</div>`;
   };
   function winScreen(first) {
     if (tvMode) return podium(first);
@@ -2990,8 +3112,9 @@
     const pc = (p, i) => !p ? '' : `<div class="pc m${i + 1}" style="--d:${dl(i)}s;--h:${hue(p.name)}"><img src="${place(p) === 1 ? danceSprite(p.avatar, 'roof') : sprite(p.avatar)}" alt="">
       <b>${esc(p.name)}</b><span>${p.score} ${state.mode === 'years' ? 'pts' : p.score === 1 ? 'card' : 'cards'}</span><div class="blk">${place(p)}</div></div>`;
     const top = `<div class="mpod" style="--d:${dl(0) + .3}s">${pc(pod[1], 1)}${pc(pod[0], 0)}${pc(pod[2], 2)}</div>`;
-    const html = `${icon('trophy', 'trophy l')}${icon('trophy', 'trophy r')}${last}${againHtml()}<ol class="standings">${ranked.map(p => `<li>${avatar(p, state.mode === 'years' ? Math.max(1, ranked[0].score) : state.win)}
-      <span>${esc(p.name)}${p.name === me.name ? ' (you)' : ''}${lastG(p.name) ? `<em class="lastg">${lastG(p.name).year ?? 'no guess'} · <b class="${tier(lastG(p.name).pts)}">${sgn(lastG(p.name).pts)}</b></em>` : ''}</span>${!live(p) ? '<small class="gone">left</small>' : ''}<small>${p.score} point${p.score === 1 ? "" : "s"}</small></li>`).join('')}</ol>
+    const many = players.length > 4; // a crowd: one slim line per player with their place and a tick when they're in for another round
+    const html = `${icon('trophy', 'trophy l')}${icon('trophy', 'trophy r')}${last}${againHtml(many)}<ol class="standings">${ranked.map(p => `<li class="${p.name === me.name ? 'me' : ''}">${many ? `<b class="pl">${place(p)}</b>` : ''}${avatar(p, state.mode === 'years' ? Math.max(1, ranked[0].score) : state.win)}
+      <span>${esc(p.name)}${p.name === me.name ? ' (you)' : ''}${many && live(p) && isIn(live(p)) ? icon('check', 'in') : ''}${!many && lastG(p.name) ? `<em class="lastg">${lastG(p.name).year ?? 'no guess'} · <b class="${tier(lastG(p.name).pts)}">${sgn(lastG(p.name).pts)}</b></em>` : ''}</span>${!live(p) ? '<small class="gone">left</small>' : ''}<small>${p.score} point${p.score === 1 ? "" : "s"}</small></li>`).join('')}</ol>
 `;
     const leave = () => { send({ t: 'leave' }); goMenu(); };
     modal({

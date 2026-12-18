@@ -651,6 +651,15 @@ wss.on('connection', (ws, req) => {
       return broadcast(room);
     }
 
+    // lobby: the host taps someone who isn't ready yet: their phone buzzes and their Ready button shakes.
+    // Once every 4 seconds per player, so it can't be used to spam them
+    if (m.t === 'nudge' && room.phase === 'lobby' && room.players[0] === me) {
+      const p = room.players.find(q => q.name === String(m.name ?? ''));
+      if (!p || p === me || room.votes?.has(p) || !online(p) || Date.now() - (p.nudgedAt ?? 0) < 4000) return;
+      p.nudgedAt = Date.now();
+      return p.ws.send(JSON.stringify({ nudge: { name: me.name, avatar: me.avatar } }));
+    }
+
     // lobby: each player taps Ready; the host (always ready) can start once everyone still here is
     if (m.t === 'ready' && (room.phase === 'lobby' || room.phase === 'over') && room.players[0] !== me) { // over: a newcomer's lobby Ready counts as a vote for the next game
       room.votes ??= new Set();
